@@ -30,10 +30,48 @@
   --nav-mark: 20px;
   --nav-logo: 24px;
   --nav-logo-lift: -3px;
+
+  /* 外壳令牌：导航条、大菜单、抽屉、页脚、发丝线共用这一组。
+     默认就是主站的黄色主题；应用页有自己的主题色时（见 .theme-hearai）整块换掉，
+     于是同一个 Header/Footer 在首页是黄的、在 HearAI 页是橙的。 */
+  --shell-bg: var(--color-brand);
+  --shell-fg: var(--color-ink);
+  --shell-edge: var(--color-ink);
+  --shell-hover: #ffffff;
+  --shell-hover-border: var(--color-ink);
+  --shell-panel: var(--color-paper);
+  --shell-soft: var(--color-brand-soft);
+  --shell-active: var(--color-brand);
+  --shell-hair: rgb(31 27 22 / 0.14);
+  /* 浅色表面（大菜单面板、白色卡片）上的文字/描边/硬阴影：
+     它们不能继承外壳前景色——橙色主题下外壳前景是白的，白底白字直接看不见 */
+  /* 画在主题底色上的线（品牌胶囊、汉堡描边）：默认仍是墨色；
+     橙色主题下用近黑会"看起来没换色"，所以这类线单独一条令牌 */
+  --shell-on-bg: var(--color-ink);
+  --shell-on-panel: var(--color-ink);
+  --shell-recess: var(--color-paper);
+  --shell-pop: 6px 6px 0 var(--color-ink);
+  --shell-pop-sm: 4px 4px 0 var(--color-ink);
 }
 
 html {
   scroll-behavior: smooth;
+  /* iOS 横屏会把字号偷偷放大，这里锁住 */
+  -webkit-text-size-adjust: 100%;
+}
+/* 移动端：去掉双击缩放造成的 ~300ms 延迟，以及 iOS 点击时的灰蓝高亮 */
+a,
+button,
+summary,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 贴住浏览器上下边缘时（viewport-fit=cover）用系统安全区收一收内容 */
+main,
+footer {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 body {
   margin: 0;
@@ -110,10 +148,10 @@ select,
 
   /* 版块之间的分隔：1px 浅色发丝线，不再用 3px 黑边（黑边留给贴纸卡片本身） */
   .rule-soft {
-    border-bottom: 1px solid rgb(31 27 22 / 0.14);
+    border-bottom: 1px solid var(--shell-hair);
   }
   .rule-soft-t {
-    border-top: 1px solid rgb(31 27 22 / 0.14);
+    border-top: 1px solid var(--shell-hair);
   }
 
   /* 浮层进出：大菜单与站点切换下拉共用一套（双向过渡；visibility 的延迟让它撑到动画结束，
@@ -182,9 +220,21 @@ select,
     width: 38px;
     height: 38px;
   }
+  /* hover 底色/描边也走外壳令牌，橙色主题下才不会是一片死黑描边 */
   .icon-btn:hover,
   .icon-btn[aria-expanded="true"] {
-    @apply bg-white border-ink;
+    @apply border-2;
+    background: var(--shell-hover);
+    border-color: var(--shell-hover-border);
+  }
+  /* 抽屉是纯触屏场景：图标按钮抬到 44px 拇指区（导航条里仍是 30px） */
+  #nav-drawer .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+  #nav-drawer .icon-btn svg {
+    width: 22px;
+    height: 22px;
   }
 
   /* 导航条内的图标更紧凑，配合 42px 的薄条高（抽屉里的仍是 38px 触屏尺寸） */
@@ -203,6 +253,47 @@ select,
     height: var(--nav-logo);
     transform: translateY(var(--nav-logo-lift));
   }
+}
+
+/* ---------- 应用页主题 ----------
+ * 每个应用页都有自己的主题色：变量集中在 .theme-<app> 这一块的自定义属性上，
+ * 页面里所有颜色都写 var()，不散落 hex。新增应用页 = 在这里加一块。
+ * 只声明变量 + 继承用的 color/background，不写具体布局，所以不会和 utility 打架。 */
+.theme-hearai {
+  /* 取自 hearai-website 的 Flutter ColorScheme */
+  --ha-primary: #ff7a00;
+  --ha-primary-deep: #ff6a00;
+  --ha-primary-soft: #ffb877;
+  --ha-primary-container: #ffe5cc;
+  --ha-on-primary-container: #4a2600;
+  --ha-bg: #f2f2f2;
+  --ha-surface: #fff;
+  --ha-on-surface: #1a1a1a;
+  --ha-on-variant: #6c6c6c;
+  --ha-outline: #e0e0e0;
+  --ha-tertiary: #2e8b57;
+  --ha-tertiary-container: #cff6e3;
+  --ha-elev: 0 12px 30px rgb(0 0 0 / 0.12);
+  --ha-elev-hi: 0 26px 46px rgb(0 0 0 / 0.14);
+  --ha-radius: 16px;
+  /* 外壳跟着一起变：导航条/大菜单/抽屉/页脚在 /hearai 上就是橙色的 */
+  --shell-bg: var(--ha-primary);
+  --shell-fg: #fff;
+  --shell-edge: var(--ha-on-primary-container);
+  --shell-hover: rgb(255 255 255 / 0.16);
+  --shell-hover-border: rgb(255 255 255 / 0.7);
+  --shell-panel: var(--ha-surface);
+  --shell-soft: var(--ha-primary-container);
+  --shell-active: var(--ha-primary-soft);
+  --shell-hair: rgb(0 0 0 / 0.12);
+  --shell-on-panel: var(--ha-on-surface);
+  --shell-on-bg: rgb(255 255 255 / 0.8);
+  --shell-recess: var(--ha-bg);
+  /* 硬阴影也换成主题色：橙色页面上投的是深棕影，不是死黑 */
+  --shell-pop: 6px 6px 0 var(--ha-on-primary-container);
+  --shell-pop-sm: 4px 4px 0 var(--ha-on-primary-container);
+  color: var(--ha-on-surface);
+  background: var(--ha-bg);
 }
 
 /* ---------- 工作室橱窗（旗舰位）：陈列柜，一页一页换 ---------- */
@@ -392,11 +483,11 @@ select,
   left: -9999px;
   top: 0;
   z-index: 100;
-  background: var(--color-brand);
-  color: #1f1b16;
+  background: var(--shell-bg);
+  color: var(--shell-fg);
   padding: 10px 18px;
   border-radius: 12px;
-  border: 3px solid #1f1b16;
+  border: 3px solid var(--shell-edge);
   font-weight: 800;
 }
 .skip-link:focus {

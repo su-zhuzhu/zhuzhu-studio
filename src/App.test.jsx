@@ -222,6 +222,49 @@ describe("英文站（默认）", () => {
     await waitFor(() => expect(wrap.classList.contains("is-open")).toBe(false));
   });
 
+  it("/hearai 的外壳跟着主题走：导航条和页脚都包在 .theme-hearai 里", () => {
+    at("/hearai");
+    const root = document.querySelector(".theme-hearai");
+    expect(root).toBeTruthy();
+    expect(root.contains(document.querySelector("header"))).toBe(true);
+    expect(root.contains(document.querySelector("footer"))).toBe(true);
+  });
+
+  it("大菜单面板自带前景色（浅色表面不能继承外壳前景，否则橙底页面上白底白字）", () => {
+    at("/hearai");
+    const panel = document.getElementById("mega-panel");
+    expect(panel.className).toContain("bg-[var(--shell-panel)]");
+    expect(panel.className).toContain("text-[var(--shell-on-panel)]");
+    const showcase = document.querySelector("#mega-panel [data-showcase]");
+    expect(showcase.className).toContain("text-[var(--shell-on-panel)]");
+    // 橱窗里凹进去的那块"屏幕"用 recess 底色
+    expect(showcase.querySelector(".bg-\\[var\\(--shell-recess\\)\\]")).toBeTruthy();
+  });
+
+  it("产品线：有本站详情页的项目指向站内，其它仍然开 GitHub", () => {
+    at("/");
+    fireEvent.mouseEnter(
+      document.querySelector('header [aria-controls="mega-panel"]'),
+    );
+    const hearaiLink = document.querySelector('#mega-panel ul a[href="/hearai"]');
+    expect(hearaiLink).toBeTruthy();
+    expect(hearaiLink.getAttribute("target")).toBe(null); // 留在站内，不开新标签
+    expect(
+      document.querySelector('#mega-panel ul a[target="_blank"][href$="hear-ai-flutter"]'),
+    ).toBe(null);
+    // 没有 page 字段的产品线条目依旧直连仓库
+    expect(q('#mega-panel ul a[target="_blank"]').length).toBeGreaterThan(0);
+  });
+
+  it("主站页面不套应用主题：导航条仍是工作室的黄色外壳", () => {
+    at("/");
+    expect(document.querySelector(".theme-hearai")).toBe(null);
+    expect(
+      document.querySelector("header").classList.contains("bg-[var(--shell-bg)]"),
+    ).toBe(true); // 颜色统一走外壳令牌，没有写死的 bg-brand
+    expect(document.querySelector("header").classList.contains("bg-brand")).toBe(false);
+  });
+
   it("/works：卡片数 = 作品总数，筛选 chip 4 个且只有一个 pressed", () => {
     at("/works");
     expect(cards()).toBe(PROJECTS.length);
@@ -253,6 +296,28 @@ describe("英文站（默认）", () => {
     );
     const nP = Object.keys(DICT.en.about).filter((k) => /^p\d$/.test(k)).length;
     expect(q('section[aria-labelledby="principles-title"] > div > div').length).toBe(nP);
+  });
+
+  it("/hearai：带自己的主题色，四张功能卡 + 五个获取入口", () => {
+    at("/hearai");
+    const p = PROJECTS.find((x) => x.slug === "hearai");
+    const root = document.querySelector(".theme-hearai");
+    expect(root).toBeTruthy();
+    expect(document.getElementById("hearai-title")?.textContent).toBe(
+      copy("en", "hearai.title"),
+    );
+    // 页面颜色全走变量，不出现主站贴纸件
+    expect(q("main .sticker").length).toBe(0);
+    expect(q("main .btn").length).toBe(0);
+    expect(main()?.querySelector("[data-phone], [data-showcase]")).toBe(null);
+    // 结构：核心功能 4 卡 / 获取 5 行 / 收尾标题
+    expect(q('section[aria-labelledby="hearai-feat-title"] h3').length).toBe(4);
+    expect(q("#hearai-get li a").length).toBe(5);
+    expect(!!document.getElementById("hearai-end-title")).toBe(true);
+    expect(main()?.textContent).toContain(pick("en", p.tagline));
+    expect(document.querySelector('link[rel="canonical"]').getAttribute("href")).toBe(
+      `${SITE.base}/hearai`,
+    );
   });
 
   it("未知路由渲染 404，并给出回首页入口", () => {
@@ -302,6 +367,17 @@ describe("中文站 /zh", () => {
     expect(document.querySelector('header nav a[href="/zh/about"]')).toBeTruthy();
     expect(cards()).toBe(PROJECTS.length);
     expect(pressed()[0].textContent).toBe(copy("zh", "works.f.all"));
+  });
+
+  it("/zh/hearai：中文文案 + canonical 带 /zh", () => {
+    at("/zh/hearai");
+    expect(document.documentElement.lang).toBe("zh-CN");
+    expect(document.getElementById("hearai-title")?.textContent).toBe(
+      copy("zh", "hearai.title"),
+    );
+    expect(
+      document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+    ).toContain("/zh/hearai");
   });
 
   it("/zh 页脚比英文站多一条备案号", () => {

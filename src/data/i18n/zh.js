@@ -16,6 +16,10 @@ export default {
       title: '关于 · zhuzhu studio',
       desc: '一个人 + 一群 AI 搭档 + 一只比 ✌️ 的白猫，在合肥做了 70 多个开源仓库。'
     },
+    hearai: {
+      title: 'HearAI · 听力训练 · zhuzhu studio',
+      desc: 'HearAI 用生成式 AI 大模型无限生成听力材料：同一句话多种音色，按复习情况强化记忆。支持 Android、iOS 与 Chrome 扩展。'
+    },
     404: {
       title: '404 · 喵？ · zhuzhu studio',
       desc: '这只猫走丢了。'
@@ -46,6 +50,31 @@ export default {
       route: '中 → 英',
       latency: '延迟 0.4s'
     }
+  },
+  /* HearAI 产品页（pages/HearAi.jsx）；说法取自 hearai-website，仓库地址/起始月份读 projects.js */
+  hearai: {
+    eyebrow: 'HearAI · 听力训练',
+    title: 'HearAI',
+    lead: '通过生成式 AI 大模型提供无限资料练习听力，随时随地提高你的英语听力水平。',
+    ctaGet: '立即体验',
+    ctaGithub: '查看源码 ↗',
+    featTitle: '核心功能',
+    f1Title: '无限听力资源',
+    f1Desc: '不定时推送由 AI 大模型生成的句子，练习材料不会用完。',
+    f2Title: '多个语音大模型',
+    f2Desc: '每个句子都提供多种不同音色的发音，不再只能听懂固定发音。',
+    f3Title: '渐进式学习法',
+    f3Desc: '听觉优先，逐步唤醒沉睡的记忆，而不是从拼写和语法开始。',
+    f4Title: '记忆模型强化',
+    f4Desc: '根据你的复习情况调整后面练什么，把遗忘压到最低。',
+    getTitle: '下载 HearAI',
+    getSub: '仅支持 Android。',
+    freeLabel: '免费 · 开源',
+    getLanzou: '蓝奏云网盘下载',
+    getBaidu: '百度网盘下载',
+    getAndroid: 'Andorid 下载',
+    endTitle: '耳朵是练出来的，不是背出来的',
+    endSub: '你需要练的其实是「听」这件事本身。'
   },
   timeline: {
     title: '不止如此',

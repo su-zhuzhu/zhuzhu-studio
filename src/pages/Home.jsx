@@ -19,7 +19,7 @@ export default function Home() {
         <Paw className="absolute -left-8 top-[8%] h-[130px] w-[130px] -rotate-[24deg] opacity-[.12] pointer-events-none" />
         <Paw className="absolute bottom-[10%] left-[40%] h-[90px] w-[90px] rotate-[14deg] opacity-[.12] pointer-events-none" />
         <Paw className="absolute -top-11 right-[5%] h-[170px] w-[170px] rotate-[28deg] opacity-[.12] pointer-events-none" />
-        <div className="container-zz grid min-h-[clamp(430px,64vh,680px)] items-center gap-7 py-[clamp(48px,9vh,96px)] md:grid-cols-[1.1fr_.9fr]">
+        <div className="container-zz grid min-h-[clamp(430px,64svh,680px)] items-center gap-7 py-[clamp(40px,7svh,96px)] md:grid-cols-[1.1fr_.9fr]">
           <div>
             <h1 id="hero-title" className="text-[clamp(2.5rem,6.5vw,4.3rem)]">
               {t(lang, "hero.title")}
@@ -28,10 +28,12 @@ export default function Home() {
               {t(lang, "hero.sub")}
             </p>
             <p className="mt-7 flex flex-wrap gap-3.5">
-              <Link to={pathFor(lang, "/works")} className="btn btn-primary">
+              {/* 新建的 /hearai 页需要入口，"前往官网"就接在这里（要退回作品页改回 "/works" 即可） */}
+              <Link to={pathFor(lang, "/hearai")} className="btn btn-primary">
                 {t(lang, "hero.ctaWebsite")}
               </Link>
-              <Link to={pathFor(lang, "/about")} className="btn btn-ghost">
+              {/* 下载入口落在 /hearai 的「下载 HearAI」一节（锚点 id=hearai-get） */}
+              <Link to={`${pathFor(lang, "/hearai")}#hearai-get`} className="btn btn-ghost">
                 {t(lang, "hero.ctaDownload")}
               </Link>
             </p>
@@ -47,7 +49,7 @@ export default function Home() {
 
       {/* 产品时间线：取代原来的 3 个满幅版面 */}
       <section
-        className="py-[clamp(64px,9vh,112px)]"
+        className="py-[clamp(48px,8svh,112px)]"
         aria-labelledby="releases-title"
       >
         <div className="container-zz">

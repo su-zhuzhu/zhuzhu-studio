@@ -12,7 +12,7 @@ export default {
     en: 'https://zhuzhu.website',
     zh: 'https://zh.zhuzhu.website' // TODO: 网关上的中文站域名
   },
-  email: 'mailto:hello@zhuzhu.website', // TODO: 替换为真实邮箱
+  email: 'mailto:muyu.zhouyu@gmail.com', // TODO: 替换为真实邮箱
   social: [
     { key: 'github', url: 'https://github.com/su-zhuzhu' },
     { key: 'x', url: 'https://x.com/TODO-zhuzhu' },

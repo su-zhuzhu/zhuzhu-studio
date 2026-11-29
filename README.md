@@ -22,7 +22,7 @@ npm test             # vitest 冒烟测试（18 项，只锁结构与键，不�
 | `i18n/zh.js` | 中文界面文案（一种语言一个文件，**不要把中英写在一起**） |
 | `i18n/en.js` | 英文界面文案（键名与 `zh.js` 一一对应；缺失回退中文再回退键名） |
 | `i18n/index.js` | 只做聚合 + 开发环境键名对齐告警，一般不用改 |
-| `projects.js` | 作品：增删项目、改介绍。`date: 'YYYY-MM'` 决定**首页时间线**的节点与顺序（旧→新，取自 GitHub 建仓时间，按实际上线日可自行改）；`featured: true` 让节点变黄、标题挂"精选" |
+| `projects.js` | 作品：增删项目、改介绍。`date: 'YYYY-MM'` 决定**首页时间线**的节点与顺序（旧→新，取自 GitHub 建仓时间，按实际上线日可自行改）；`featured: true` 让节点变黄、标题挂"精选"；**`page: '/hearai'` 表示本站已有详情页**，产品线大菜单和抽屉里该项会链到站内路由（`ProjLink`，不带 `target=_blank`），没有 `page` 的才直接开 GitHub 仓库 |
 | `nav.js` | 导航"产品线"大菜单 + 页脚产品列的矩阵定义 |
 
 ## 目录结构
@@ -35,7 +35,7 @@ src/
   data/                    ↑ 内容文件（ES Module）；i18n/ 下 zh.js 与 en.js 分开
   components/              Header(大菜单/站点切换) Showcase(旗舰位·工作室橱窗) Phone(通用手机外壳·竖放右倾) Timeline(首页时间线：左标题·中年月节点·右介绍) Footer WorkCard Cat Reveal Sprite icons
     covers/                只放各产品的"屏幕概念图"(HearAiCover…)，一律塞进 ../Phone 的外壳，换产品不动外壳
-  pages/                   Home(海报 + 产品时间线) Works About NotFound
+  pages/                   Home(海报 + 产品时间线) HearAi(HearAI 产品页) Works About NotFound
   hooks/                   useLang(路径→语言) useRouteMeta(title/desc/canonical/hreflang 随路由更新)
   lib/                     i18n t()/pick() · meow.js 猫咪彩蛋
 public/                    logo.* favicon apple-touch robots.txt sitemap.xml（原样拷贝进 dist）
@@ -60,10 +60,26 @@ rsync -av --delete dist/ user@ecs:/var/www/zhuzhu-studio/dist/
 ```
 `index.html` no-cache、`/assets/*` 带 hash immutable——发版即生效，无需手动版本号。
 
+## 移动端约定
+
+- `index.html` 的 viewport 带 `viewport-fit=cover`，配套：`header` 用 `pt-[env(safe-area-inset-top)]`、抽屉底部 `pb-[max(1rem,env(safe-area-inset-bottom))]`、`main/footer` 吃左右安全区（`index.css`）。改这几处任一，记得整套都要在
+- **视口高度一律用 `svh` / `dvh`，不要用 `vh`**：移动浏览器的地址栏会改变 `vh`，用 `vh` 的元素（首屏 `min-h`、抽屉 `max-h-[calc(100dvh-…)]`）会在滚动时跳一下或超出屏幕
+- 可点区域最小 44px：汉堡按钮视觉 36px，靠 `before:-inset-1.5` 把热区垫到 48px；抽屉里的 `.icon-btn` 抬到 44px（导航条里仍是 30px）；页脚法务链接 `inline-flex min-h-[32px]`
+- 抽屉自己滚动：`max-h-[calc(100dvh-42px-env(safe-area-inset-top))] overflow-y-auto overscroll-contain`，产品线条数多了也不会顶出屏幕、不会带动页面滚
+- 触摸手感（`index.css` 顶部）：`a/button/summary` 上 `touch-action: manipulation`（去掉 ~300ms 点击延迟）+ `-webkit-tap-highlight-color: transparent`；`html { -webkit-text-size-adjust: 100% }` 防 iOS 横屏放大字号
+- 全站 `user-select: none`，长文本要复制的地方加 `.selectable`（页脚邮箱/备案号已加）
+- 产品线橱窗只在桌面大菜单里（`hidden md:block`）；抽屉目前是纯导航。想在手机上也要橱窗，就把 `<Showcase/>` 塞进 `#nav-drawer`
+
 ## 设计约定（给未来的 AI 维护者）
 
 - 文案：`t(lang, key)`；动态双语字段 `{zh, en}` + `pick(lang, obj)`；zh/en 键树必须对齐，但**分文件存放**（`i18n/zh.js`、`i18n/en.js`），新增键两边一起加，dev 下漏翻会在控制台点名
 - 导航条保持"薄薄一层"：条高 `min-h-[42px]`；交互盒子统一 30px 高（文字链接 `linkCls`、图标按钮 `.nav-bar .icon-btn`；抽屉里仍是 38px 触屏尺寸），条内图标 svg 的可见高度走 `var(--nav-mark)`（20px）；**品牌 logo 是例外**：`var(--nav-logo)`（24px）+ `var(--nav-logo-lift)`（-2px 上移，原图重心偏下，不抬就看着偏低）。三个值都在 `index.css` 顶部的 `:root`，调持平只改这里。文字链接字号 `.85rem`、品牌字 `.95rem`；**触发器里不放箭头字符**（▾ 已去掉，盒子是正方形，不会再被挤成圆点）。**条底部不要加黑线/阴影**，靠 brand 黄底与 paper 纸色的色差区分
+- **每个应用页有自己的主题色**：变量集中在 `index.css` 的 `.theme-<app>` 块里（`--ha-*` 属于 HearAI，取自 `C:\Web\hearai\hearai-website` 的 Flutter ColorScheme），页面内一律 `bg-[var(--ha-primary)]` 这样引用，**不要散落 hex**。新应用页照抄这块加一个 `.theme-xxx`，别复用主站的贴纸令牌
+- **画在主题底色上的线另用 `--shell-on-bg`**（品牌 Studio 胶囊、汉堡描边）：主站默认是墨色，橙色主题下是 80% 白。别拿 `--shell-edge` 凑合——它在浅色表面上是对的深棕（`#4a2600`），画在橙底上看着跟没换色一样
+- **浅色表面必须自带前景色**：`--shell-fg` 是"画在主题底色上的字"的颜色（橙色主题下是白），所以大菜单面板、语言菜单、抽屉白卡、橱窗卡片这些浅色区域一律用 `--shell-on-panel`，绝不继承外壳前景——否则 `/hearai` 上就是白底白字。另有 `--shell-recess`（凹进去的浅色底）与 `--shell-pop / --shell-pop-sm`（主题色硬阴影），`:root` 里的默认值等价于过去写死的 ink/paper/`--shadow-pop*`，主站观感不变
+- **外壳（导航条 / 大菜单 / 抽屉 / 页脚 / 发丝线 / skip-link）一律读 `--shell-*`**，`:root` 里是主站的黄色默认值，`.theme-hearai` 把它整块覆盖成橙色。`App.jsx` 按路由把 `.theme-<app>` 套在最外层 div 上，于是同一套 Header/Footer 在首页是黄的、在 `/hearai` 是橙的。**改外壳颜色只改令牌，别在 Header/Footer 里写 `bg-brand`**；新增应用页要同时在 `index.css` 加 `.theme-xxx` 和在 `App.jsx` 的 `shell` 判断里登记
+- 应用页（如 `/hearai`）刻意不用主站的 `.sticker / .btn / .rule-soft / Paw / Phone`——它是独立设计语言；主站页面也不要反过来引用 `--ha-*`
+- **新增一页要同时改四处**：`App.jsx` 的 `/x` + `/zh/x` 两条路由、`hooks/useRouteMeta.js` 的 `pageKey` 映射、`i18n/zh.js` 与 `i18n/en.js` 各自的 `meta.x.{title,desc}`。少改一处，SEO 就静默回退成 404 的文案
 - **测试里不许写死文案**：`App.test.jsx` 只断言结构（区块 id、`role`、数量）与"键是否命中词典"（`copy(lang,key)` 拿期望值，缺键就抛错）。改句子、改措辞都不该让 `npm test` 变红
 - 导航浮层（产品线大菜单 + 站点切换下拉）**hover 就展开，不用点**：收起走 `openMega / holdMega / dropMega`（离开触发器有 140ms 宽限期，手挪进面板会取消），另有 Esc 与"点到导航条外"兜底，触屏没有 hover 时靠点按钮展开
 - 浮层进出的动画全在 CSS：`.mega-panel, .lang-panel` 默认收起，切 `.is-open` 就双向过渡（`visibility` 带延迟，收起过程才看得见）。**不要在 effect 里给浮层写行内 opacity/transform/visibility**——行内样式盖过类，浮层会再也收不起来；JS 只负责给 `.mega-item` 做错峰入场

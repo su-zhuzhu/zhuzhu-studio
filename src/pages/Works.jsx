@@ -13,7 +13,7 @@ export default function Works() {
     .sort((a, b) => a.order - b.order);
 
   return (
-    <section className="container-zz pb-6 pt-14" aria-labelledby="works-title">
+    <section className="container-zz pb-6 pt-10 md:pt-14" aria-labelledby="works-title">
       <h1 id="works-title" className="text-[clamp(2rem,5.5vw,3.4rem)]">{t(lang, 'works.title')}</h1>
       <p className="max-w-[52ch] opacity-85">{t(lang, 'works.sub')}</p>
 

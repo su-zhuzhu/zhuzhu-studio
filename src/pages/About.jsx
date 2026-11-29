@@ -8,7 +8,7 @@ export default function About() {
   return (
     <>
       <section
-        className="container-zz pb-7 pt-14"
+        className="container-zz pb-7 pt-10 md:pt-14"
         aria-labelledby="about-title"
       >
         <h1 id="about-title" className="text-[clamp(2rem,5.5vw,3.4rem)]">
@@ -18,7 +18,7 @@ export default function About() {
       </section>
 
       <section
-        className="container-zz pt-2 pb-16"
+        className="container-zz pt-2 pb-12 md:pb-16"
         aria-labelledby="story-title"
       >
         <h2 id="story-title">{t(lang, "about.storyTitle")}</h2>
@@ -31,7 +31,7 @@ export default function About() {
 
       <section
         id="mascot"
-        className="rule-soft rule-soft-t bg-brand-soft py-16"
+        className="rule-soft rule-soft-t bg-brand-soft py-12 md:py-16"
         aria-labelledby="mascot-title"
       >
         <div className="container-zz">
@@ -60,7 +60,7 @@ export default function About() {
       </section>
 
       <section
-        className="container-zz py-16 pb-32"
+        className="container-zz py-12 pb-24 md:py-16 md:pb-32"
         aria-labelledby="principles-title"
       >
         <h2 id="principles-title">{t(lang, "about.pTitle")}</h2>

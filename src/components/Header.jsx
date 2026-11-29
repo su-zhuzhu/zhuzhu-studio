@@ -12,6 +12,27 @@ import Showcase from "./Showcase";
 /* slug 匹配忽略大小写：nav.js 写的是 'hearai'，projects.js 里可能写成 'HearAI'。
    不做归一化时这条产品线会安静地少一项、旗舰位直接空掉，而且没有任何报错。
    （nav.js 的内容没动，这里只是让它引用的 slug 不再因为大小写漂移而失效） */
+/* 产品线/抽屉里的项目条目：有本站详情页（projects.js 的 page）就走内部路由，
+   并且不带 target=_blank —— 点了留在站内；没有 page 的才直接开 GitHub。 */
+function ProjLink({ lang, p, className, children }) {
+  if (p.page)
+    return (
+      <Link to={pathFor(lang, p.page)} className={className}>
+        {children}
+      </Link>
+    );
+  return (
+    <a
+      href={p.repo || "#"}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+    >
+      {children}
+    </a>
+  );
+}
+
 const bySlug = (slug) => {
   const k = String(slug).toLowerCase();
   return PROJECTS.find((p) => String(p.slug).toLowerCase() === k);
@@ -93,7 +114,7 @@ export default function Header() {
   const clean = loc.pathname.replace(/^\/zh/, "") || "/";
   /* 与条内图标按钮同高（30px），按钮和链接都用 inline-flex，避免一个是行盒一个是块盒导致的错位 */
   const linkCls =
-    "inline-flex h-[30px] items-center gap-1 rounded-full border-2 border-transparent px-3 text-[.85rem] font-semibold leading-none hover:bg-white hover:border-ink hover:no-underline";
+    "inline-flex h-[30px] items-center gap-1 rounded-full border-2 border-transparent px-3 text-[.85rem] font-semibold leading-none hover:bg-[var(--shell-hover)] hover:border-[var(--shell-hover-border)] hover:no-underline";
 
   /* 产品线 → 已解析的项目。nav.js 里对不上 projects.js 的 slug 会被丢掉；
      整条线一个都不剩时连标题都不渲染，否则面板里会挂一列空标题，把宽度白白撑开 */
@@ -111,7 +132,7 @@ export default function Header() {
   const megaCols = () =>
     lines.map((line) => (
       <div key={line.key} className="mega-item min-w-0 flex-1 basis-[170px]">
-        <div className="flex items-center gap-2 text-[1.02rem] font-extrabold">
+        <div className="flex items-center gap-2 text-[1.02rem] font-extrabold text-[var(--shell-on-panel)]">
           <span aria-hidden="true" className="text-[1.3rem]">
             {line.icon}
           </span>
@@ -120,19 +141,18 @@ export default function Header() {
         <ul className="m-0 p-0 list-none">
           {line.items.map((p) => (
             <li key={p.slug}>
-              <a
-                href={p.repo}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block rounded-[10px] border-2 border-transparent px-2.5 py-2 no-underline hover:bg-brand-soft hover:border-ink hover:no-underline"
+              <ProjLink
+                lang={lang}
+                p={p}
+                className="block rounded-[10px] border-2 border-transparent px-2.5 py-2 no-underline hover:bg-[var(--shell-soft)] hover:border-[var(--shell-edge)] hover:no-underline"
               >
-                <strong className="block text-[.92rem] text-ink">
+                <strong className="block text-[.92rem] text-[var(--shell-on-panel)]">
                   {pick(lang, p.name)}
                 </strong>
                 <span className="block text-[.78rem] opacity-72">
                   {pick(lang, p.tagline)}
                 </span>
-              </a>
+              </ProjLink>
             </li>
           ))}
         </ul>
@@ -205,7 +225,7 @@ export default function Header() {
         <div
           role="menu"
           aria-label="Sites"
-          className="min-w-[148px] rounded-[18px] border-[3px] border-ink bg-white p-1.5 shadow-[var(--shadow-pop)]"
+          className="min-w-[148px] rounded-[18px] border-[3px] border-[var(--shell-edge)] bg-white p-1.5 text-[var(--shell-on-panel)] shadow-[var(--shell-pop)]"
         >
           {["en", "zh"].map((k) => {
             const current = k === lang;
@@ -215,7 +235,7 @@ export default function Header() {
                 role="menuitem"
                 to={pathFor(k, clean)}
                 aria-current={current || undefined}
-                className={`flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-[.85rem] font-bold no-underline text-ink ${current ? "bg-brand cursor-default" : "hover:bg-brand-soft"}`}
+                className={`flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-[.85rem] font-bold no-underline text-[var(--shell-on-panel)] ${current ? "bg-[var(--shell-active)] cursor-default" : "hover:bg-[var(--shell-soft)]"}`}
               >
                 {k === "en" ? "English" : "简体中文"}
                 {current && <span aria-hidden="true">✓</span>}
@@ -230,7 +250,7 @@ export default function Header() {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-50 bg-brand text-ink"
+      className="sticky top-0 z-50 bg-[var(--shell-bg)] pt-[env(safe-area-inset-top)] text-[var(--shell-fg)]"
       onMouseLeave={() => dropMega(80)}
       onClick={() => setLangOpen(false)}
     >
@@ -251,7 +271,7 @@ export default function Header() {
           />
           <span>
             ZHUZHU
-            <em className="ml-1.5 whitespace-nowrap rounded-full border-2 border-ink bg-brand px-2 py-0 not-italic text-[.75rem] font-extrabold">
+            <em className="ml-1.5 whitespace-nowrap rounded-full border-2 border-[var(--shell-on-bg)] bg-[var(--shell-bg)] px-2 py-0 not-italic text-[.75rem] font-bold">
               Studio
             </em>
           </span>
@@ -260,7 +280,7 @@ export default function Header() {
         {/* 桌面导航 */}
         <div className="hidden items-center gap-1.5 md:flex">
           <button
-            className={`${linkCls} border-2 ${mega ? "bg-white border-ink" : ""}`}
+            className={`${linkCls} border-2 ${mega ? "bg-[var(--shell-hover)] border-[var(--shell-hover-border)]" : ""}`}
             aria-expanded={mega}
             aria-controls="mega-panel"
             onMouseEnter={openMega}
@@ -282,7 +302,7 @@ export default function Header() {
 
         {/* 汉堡 */}
         <button
-          className="flex h-[36px] w-[36px] flex-col items-center justify-center gap-[4px] rounded-full border-2 border-ink bg-white md:hidden"
+          className="relative flex h-[36px] w-[36px] flex-col items-center justify-center gap-[4px] rounded-full border-2 border-[var(--shell-on-bg)] bg-white md:hidden before:absolute before:-inset-1.5 before:content-['']"
           aria-expanded={drawer}
           aria-controls="nav-drawer"
           aria-label={t(lang, "nav.menu")}
@@ -298,7 +318,7 @@ export default function Header() {
       <div
         id="mega-panel"
         ref={panelRef}
-        className={`mega-panel absolute left-0 right-0 top-full hidden border-b-[3px] border-ink bg-paper shadow-[var(--shadow-soft)] md:block ${mega ? "is-open" : ""}`}
+        className={`mega-panel absolute left-0 right-0 top-full hidden border-b-[3px] border-[var(--shell-edge)] bg-[var(--shell-panel)] text-[var(--shell-on-panel)] shadow-[var(--shadow-soft)] md:block ${mega ? "is-open" : ""}`}
         aria-hidden={!mega}
         onMouseEnter={holdMega}
         onMouseLeave={() => dropMega()}
@@ -318,18 +338,18 @@ export default function Header() {
       {drawer && (
         <div
           id="nav-drawer"
-          className="absolute left-0 right-0 top-full flex flex-col gap-2.5 border-b-[3px] border-ink bg-brand p-4 md:hidden"
+          className="absolute left-0 right-0 top-full flex max-h-[calc(100dvh-42px-env(safe-area-inset-top))] flex-col gap-2.5 overflow-y-auto overscroll-contain border-b-[3px] border-[var(--shell-edge)] bg-[var(--shell-bg)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:hidden"
         >
           <Link
             to={pathFor(lang, "/about")}
-            className="rounded-full border-2 border-ink bg-white py-2 text-center font-semibold no-underline"
+            className="rounded-full border-2 border-[var(--shell-edge)] bg-white py-2 text-center font-semibold text-[var(--shell-on-panel)] no-underline"
           >
             {t(lang, "nav.contact")}
           </Link>
           {lines.map((line) => (
             <details
               key={line.key}
-              className="overflow-hidden rounded-[18px] border-[3px] border-ink bg-white"
+              className="overflow-hidden rounded-[18px] border-[3px] border-[var(--shell-edge)] bg-white"
             >
               <summary className="cursor-pointer list-none px-4 py-3 font-extrabold">
                 <span aria-hidden="true">{line.icon}</span>{" "}
@@ -338,19 +358,18 @@ export default function Header() {
               <ul className="m-0 px-2.5 pb-2.5 pt-1.5 list-none">
                 {line.items.map((p) => (
                   <li key={p.slug}>
-                    <a
-                      href={p.repo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block rounded-[10px] px-2.5 py-2 no-underline hover:bg-brand-soft"
+                    <ProjLink
+                      lang={lang}
+                      p={p}
+                      className="block rounded-[10px] px-2.5 py-2 text-[var(--shell-on-panel)] no-underline hover:bg-[var(--shell-soft)]"
                     >
-                      <strong className="block text-[.9rem] text-ink">
+                      <strong className="block text-[.9rem] text-[var(--shell-on-panel)]">
                         {pick(lang, p.name)}
                       </strong>
                       <span className="block text-[.78rem] opacity-70">
                         {pick(lang, p.tagline)}
                       </span>
-                    </a>
+                    </ProjLink>
                   </li>
                 ))}
               </ul>

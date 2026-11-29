@@ -10,7 +10,8 @@ export default function useRouteMeta(lang, pathname) {
     const clean = pathname.replace(/^\/zh/, '') || '/';
     const pageKey = clean === '/' ? 'index'
       : clean.includes('works') ? 'works'
-      : clean.includes('about') ? 'about' : '404';
+      : clean.includes('about') ? 'about'
+      : clean.includes('hearai') ? 'hearai' : '404';
     const m = ((DICT[lang] || {}).meta || {})[pageKey] || {};
     if (m.title) document.title = m.title;
 

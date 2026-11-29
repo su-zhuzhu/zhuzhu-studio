@@ -33,7 +33,7 @@ export default function Showcase({ className = "" }) {
     <div
       data-showcase
       aria-label={t(lang, "showcase.window")}
-      className={`flex select-none flex-col gap-2 rounded-[22px] border-[3px] border-ink bg-white p-3 text-ink shadow-[var(--shadow-pop-sm)] ${className}`}
+      className={`flex select-none flex-col gap-2 rounded-[22px] border-[3px] border-[var(--shell-edge)] bg-white p-3 text-[var(--shell-on-panel)] shadow-[var(--shell-pop-sm)] ${className}`}
     >
       {/* 铭牌 */}
       <div className="flex shrink-0 items-baseline gap-2 px-1">
@@ -47,7 +47,7 @@ export default function Showcase({ className = "" }) {
 
       {/* 玻璃窗：高度由展品自己撑（描述恒定两行 → 每页一样高），不再写死 min-h。
           展品必须留在正常流里，absolute 出来的内容不参与父级高度计算 */}
-      <div className="relative flex flex-1 flex-col justify-center overflow-hidden rounded-[14px] border-2 border-ink/10 bg-paper px-4 py-5">
+      <div className="relative flex flex-1 flex-col justify-center overflow-hidden rounded-[14px] border-2 border-[var(--shell-hair)] bg-[var(--shell-recess)] px-4 py-5">
         <div
           key={cur.slug}
           className="showcase-page flex flex-col items-center gap-1 text-center"

@@ -6,6 +6,8 @@
  *   name              项目名（一般不译）
  *   tagline / desc    一句话 / 两句话介绍，{zh, en}
  *   repo              主 GitHub 链接
+ *   page              本站详情页路径（如 '/hearai'）：产品线等处会优先指向它，
+ *                     没有这个字段的项目才直接跳 GitHub
  *   featured          是否算精选（首页时间线里加亮，作品页顺序不变）
  */
 export default [
@@ -20,14 +22,14 @@ export default [
     repo: '#',
   },
   {
-    slug: 'hearai', date: '2026-06', featured: true,
+    slug: 'hearai', date: '2026-06', featured: true, page: '/hearai',
     name: { zh: 'HearAI', en: 'HearAI' },
     tagline: { zh: '为「聋子英语」量身定制', en: 'The AI assistant that makes sound visible' },
     desc: {
       zh: 'HVPT（高变异语音训练）理念，通过 AI 持续生成大量不同声线、语境的音频，让大脑真正学会识别声音，而不是记住某一个录音。每一次聆听，都是全新的声音。',
       en: 'Real-time speech recognition and AI captions that let the Deaf community "see" conversations. A full family of apps: Flutter, React Native, a Chrome extension and a NestJS backend.'
     },
-    repo: '#',
+    repo: 'https://github.com/muyu66/hear-ai-flutter',
   },
   {
     slug: 'live-stream-pet', date: '2026-10', featured: false,
