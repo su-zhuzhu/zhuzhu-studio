@@ -1,15 +1,16 @@
 /* zhuzhu studio — English UI copy
- * Keep this key-for-key with ./zh.js (missing keys warn at runtime and fall back to zh).
+ * Translated from ./zh.js — zh is the source of truth: same keys, same order.
+ * A missing key falls back to zh at runtime (and warns in dev), so keep this file aligned.
  */
 export default {
   meta: {
     index: {
-      title: 'zhuzhu studio — AI · Games · Tiny Tools',
+      title: 'ZHUZHU Studio — AI · Games · Tiny Tools',
       desc: 'Official site of zhuzhu studio, an indie studio from Hefei: AI tools, indie games and open-source toys — 70+ repos. The mascot is a white cat flashing ✌️.'
     },
     works: {
       title: 'Works · zhuzhu studio',
-      desc: 'Selected open-source works by zhuzhu studio: HearAI, ZhuZhu the stream pet, MicYou, Company Adventure and more.'
+      desc: 'Selected open-source works by zhuzhu studio: HearAI, ZhuZhu the stream pet, MicYou, Company Adventure and 12 projects in all.'
     },
     about: {
       title: 'About · zhuzhu studio',
@@ -17,11 +18,11 @@ export default {
     },
     hearai: {
       title: 'HearAI · Listening · zhuzhu studio',
-      desc: 'HearAI generates endless listening material with generative AI — every sentence in many voices, reinforced by your review history. Android, iOS and a Chrome extension.'
+      desc: 'HearAI generates endless listening material with generative AI: one sentence in many voices, reinforced by your review history. Android, iOS and a Chrome extension.'
     },
     byc: {
       title: 'Buy Your Country · zhuzhu studio',
-      desc: 'Buy cities on a world map in your browser, set a tax rate, collect and expand — adjacent territory flies one merged flag. Tax 0–30%, fresh purchases are raid-proof for 10 minutes.'
+      desc: 'Buy cities on a world map from your phone browser, set the tax and collect: adjacent land flies one merged flag, tax 0–30%, and a fresh purchase cannot be raided for 10 minutes.'
     },
     404: {
       title: '404 · Meow? · zhuzhu studio',
@@ -32,9 +33,9 @@ export default {
     contact: 'Contact us', products: 'Products',
     skip: 'Skip to main content', lang: 'Switch site', menu: 'Menu'
   },
-  /* Flagship showcase: content comes from projects.js; only the caption lives here */
+  /* Flagship showcase board: its content comes from projects.js, only the caption lives here */
   showcase: {
-    window: 'Studio showcase'
+    window: 'Promo'
   },
   hero: {
     title: 'HearAI · Listening',
@@ -44,7 +45,7 @@ export default {
     catAlt: 'The zhuzhu studio mascot: a cat flashing a peace sign',
     phoneAlt: 'Concept art: an upright phone tilted slightly to the right, its screen showing a simulated HearAI live-caption view',
     screen: {
-      live: 'Live captions',
+      live: 'Live',
       speakerA: 'Lin',
       speakerB: 'Client',
       lineA: 'Does it really keep up in real time?',
@@ -81,72 +82,67 @@ export default {
   /* Buy Your Country product page (pages/Byc.jsx) — gameplay only */
   byc: {
     title: 'Buy Your Country',
-    lead: 'A world map, sold city by city. Start with a cheap small town, collect tax, grow, plant flags — while someone else eyes what is under your name.',
-    ctaPlay: 'Play now',
-    ctaNote: 'Runs in the phone browser, one hand, portrait',
-    loopTitle: 'A loop you get in one go',
-    loopSub: 'Spot it, buy it, tax it, buy more — or get bought out. The bigger the map, the busier the ledger.',
-    s1Title: 'Tap a city',
-    s1Desc: 'Zoom from countries down to provinces and then cities. A tapped city shows its area, population, heat and current price — only cities can be owned.',
+    lead: 'A world map where you pick a cheap little city, plant your flag, collect tax and keep buying until your flag covers the planet — while others eye what is already yours!',
+    ctaPlay: 'Play online',
+    ctaNote: 'Straight from the phone browser',
+    loopTitle: 'Easy to pick up',
+    loopSub: 'Plant the flag → collect tax → buy more, or get bought out → your flags merge into one',
+    s1Title: 'Real cities',
+    s1Desc: 'From countries to provinces and down to cities — buy real places on the map. A city’s value weighs its population, area and economy.',
     s2Title: 'Pay the asking price',
-    s2Desc: 'Your bid has to match the quote exactly and comes out of your balance. Both your money and the number of cities you can hold are capped — start small.',
-    s3Title: 'Set a rate, collect',
-    s3Desc: 'Set any tax between 0 and 30; it accrues every hour by formula, you collect it when you want, and after a change you wait 6 hours before tuning it again.',
-    s4Title: 'Hold and take',
-    s4Desc: 'A city you just bought cannot be taken for 10 minutes. After that anyone paying the same quote takes it and you get settled — and you can do the same back.',
+    s2Desc: 'Your bid has to match the quote exactly and comes out of your balance. Both your money and how many cities you can hold are capped — start small.',
+    s3Title: 'Set your own tax',
+    s3Desc: 'Tune the rate within its allowed band and harvest a round every hour; then use that money to buy your way into someone else’s territory.',
+    s4Title: 'Raid and defend',
+    s4Desc: 'A city you own can be bought out from under you the moment you look away — and anyone whose flag you dislike can be done the same.',
     statsTitle: 'Live stats',
-    statsLive: 'Live',
     statCitiesLabel: 'Cities owned',
     statPlayersLabel: 'Players online',
     statDealLabel: 'Biggest single deal',
-    boardFlagTitle: 'Top three flags by cities',
-    boardPlayerTitle: 'Top three players by cities',
+    boardFlagTitle: 'Leading flags',
+    boardPlayerTitle: 'Leading players',
     boardHotTitle: 'Hottest cities',
-    hotNote: 'The hotter the city, the steeper the price.',
     boardValueTitle: 'Most valuable cities',
-    valueNote: 'Ranked by the current asking price.',
-    statsNote: 'Settled by the server; the numbers here are demo data.',
-    ruleTitle: 'A few rules worth memorising',
+    statsNote: 'Figures come from the game’s public statistics, refreshed every minute.',
+    ruleTitle: 'Game rules',
     r1Label: 'Max tax (%)',
     r1Note: 'Greed stops here.',
     r2Label: 'Tax cooldown (hours)',
-    r2Note: 'Wait this long after each change.',
+    r2Note: 'Wait this long after every change.',
     r3Label: 'Fresh-buy shield (min)',
     r3Note: 'Unraidable during this window.',
     r4Label: 'Daily boosts',
-    r4Note: 'Finish tasks for balance, city cap or tax cap bonuses.',
-    ruleNote: 'The caps decide your pace: no money means no purchase, full city slots mean no more land, and a filled tax cap means collecting twice earns nothing.',
-    endTitle: 'Where do you buy your first city?',
-    endSub: 'Small places are cheap and rarely contested; big ones cost absurdly much but pay a day of tax worth ten small towns. Same map, separate ledgers.'
+    r4Note: 'Finish an ad task for a reward.',
+    ruleNote: 'Heads up: seasonal rules may apply later.',
+    endTitle: 'Where will you buy your first city?',
+    endSub: 'Small places are cheap and rarely contested; big ones cost absurdly much, yet a single day of tax buys ten small towns. The hotter a city is, the more its price moves.'
   },
   timeline: {
-    title: 'But there\'s more',
+    title: 'But there’s more',
     sub: 'Software, games, AI, data — we keep pushing forward.',
     star: 'Featured'
   },
   works: {
-    title: 'Works',
+    title: 'Work repositories',
     sub: 'Everything here actually works. Click a card for the source on GitHub.',
     f: { all: 'All', ai: 'AI', game: 'Games', tool: 'Tools' },
-    empty: 'Nothing in this category yet',
     active: 'Active',
     archived: 'Archived',
     moreRepos: 'More repos'
   },
   about: {
-    title: 'About zhuzhu studio',
-    sub: 'Small, concrete, and fun.',
-    storyTitle: 'Who we are',
-    story1: 'zhuzhu studio is a one-human indie studio based in Hefei — plus a squad of AI copilots. It started in 2017 with a WebSocket Pokémon battle toy; since then we\'ve open-sourced 70+ repositories: AI tools, indie games and handy little things.',
-    story2: 'We don\'t chase "big". Live captions a deaf friend can actually use, a desk pet a streamer can raise, a daily report from one command — if it\'s small, concrete and fun to build, we ship it.',
-    story3: 'AI writes code with us. This very website is fully written and maintained by AI — including every word you\'ve read so far.',
-    mascotTitle: 'Meet ZhuZhu',
-    mascot1: 'ZhuZhu is our mascot — literally a virtual livestream pet with its own open-source codebase. Its job: flash ✌️, be adorable, and remind you that making things should be fun.',
+    title: 'ZHUZHU Studio',
+    sub: 'Small steps, fast rounds — needs first — open source always',
+    storyTitle: 'Who are we?',
+    story1: 'ZHUZHU Studio is an independent studio. It started in 2017 with Interstellar Expedition, a browser mini-game written in PHP; since then we have created or open-sourced 70+ repositories: software, tools, indie games and handy little things.',
+    story2: 'We don’t chase "big". Live captions, a desk pet, a daily report from one command — if it’s small, concrete and fun to build, we do it.',
+    mascotTitle: 'Meet ZHUZHU',
+    mascot1: 'ZHUZHU is the face of the studio. Its job: flash ✌️, be adorable, and remind you that making things should be fun.',
     mascot2: 'The original looks like this (go ahead, click it):',
     pTitle: 'Three things we keep',
-    p1: 'Ship small, ship fast — a working 1.0 beats a beautiful roadmap.',
-    p2: 'Actually open source — on GitHub, MIT-style licenses, forks welcome.',
-    p3: 'AI as co-pilot — treat AI as a teammate, not magic; code, copy and design are pair work.'
+    p1: 'Ship small, ship fast — get a working v0.1 out first, then iterate once the direction is proven.',
+    p2: 'Needs-driven — we love turning an idea into a product; technology exists to solve problems.',
+    p3: 'Embrace open source — built by the community, for the community.'
   },
   contact: {
     emailCta: 'Email us'
@@ -156,7 +152,7 @@ export default {
     bilibili: 'Bilibili'
   },
   footer: {
-    vision: 'We believe in fairness, justice and openness.',
+    vision: 'Ship in small steps, stay needs-driven, embrace open source.',
     copyright: 'Copyright & Patents',
     privacy: 'Data Privacy',
     bug: 'Report a Bug',

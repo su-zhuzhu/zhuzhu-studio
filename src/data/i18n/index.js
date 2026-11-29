@@ -5,8 +5,6 @@
 import zh from './zh';
 import en from './en';
 
-export { zh, en };
-
 /* 收集叶子键路径，如 'hero.ctaWorks' */
 const leafKeys = (obj, prefix = '', out = []) => {
   for (const [k, v] of Object.entries(obj)) {

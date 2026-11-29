@@ -8,13 +8,18 @@ export default function Footer() {
   const linkCls =
     "selectable inline-flex min-h-[32px] items-center no-underline decoration-2 hover:underline";
   return (
-    <footer id="contact" className="mt-0 rule-soft-t bg-[var(--shell-bg)] text-[var(--shell-fg)]">
+    <footer
+      id="contact"
+      className="mt-0 rule-soft-t bg-[var(--shell-bg)] text-[var(--shell-fg)]"
+    >
       <div className="container-zz grid gap-10 py-8 md:grid-cols-[0.75fr_1.25fr] md:items-start">
         <div>
-          <p className="selectable m-0 mb-1 font-bold">{t(lang, "footer.rights")}</p>
+          <p className="selectable m-0 mb-1 font-bold">
+            {t(lang, "footer.rights")}
+          </p>
         </div>
         <div>
-          <p className="mb-1 max-w-[34ch] font-bold leading-[1.55]">
+          <p className="mb-1 max-w-[60ch] font-bold leading-[1.55]">
             {t(lang, "footer.vision")}
           </p>
           <nav

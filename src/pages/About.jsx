@@ -25,7 +25,6 @@ export default function About() {
         <div className="max-w-[62ch] space-y-4 text-[1.02rem]">
           <p className="m-0">{t(lang, "about.story1")}</p>
           <p className="m-0">{t(lang, "about.story2")}</p>
-          <p className="m-0">{t(lang, "about.story3")}</p>
         </div>
       </section>
 

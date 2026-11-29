@@ -102,7 +102,6 @@ export default {
     boardFlagTitle: '领先的国旗',
     boardPlayerTitle: '领先的玩家',
     boardHotTitle: '最热门城市',
-    hotNote: '热度越高，报价越贵。',
     boardValueTitle: '最有价值的城市',
     statsNote: '数据来源于游戏公开统计，每分钟刷新。',
     ruleTitle: '游戏规则',
@@ -127,7 +126,6 @@ export default {
     title: '作品仓库',
     sub: '每一个都真的能用。点击卡片去 GitHub 看源码。',
     f: { all: '全部', ai: 'AI', game: '游戏', tool: '小工具' },
-    empty: '这个分类暂时没有作品',
     active: '维护中',
     archived: '已归档',
     moreRepos: '更多仓库'
@@ -138,7 +136,6 @@ export default {
     storyTitle: '我们是谁？',
     story1: 'ZHUZHU Studio 是一个独立工作室。从 2017 年第一个用 PHP 写的星际远征网页小游戏开始，我们陆续创造或开源了 70 多个仓库：软件、工具、独立游戏、趁手的小东西。',
     story2: '我们不追求大而全。一个实时字幕、一个桌面宠物、一行命令生成的工作日报——够小、够具体、够好玩，就动手。',
-    story3: '',
     mascotTitle: '认识 ZHUZHU',
     mascot1: 'ZHUZHU 是工作室的象征。它负责比 ✌️、卖萌，以及提醒你：做东西应该是一件开心的事。',
     mascot2: '原型长这样（点击试试）：',

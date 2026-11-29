@@ -1,5 +1,4 @@
-import { Link } from "react-router-dom";
-import { useLang, pathFor } from "../hooks/useLang";
+import { useLang } from "../hooks/useLang";
 import { t, pick } from "../lib/i18n";
 import PROJECTS from "../data/projects";
 import SITE from "../data/site";

@@ -5,17 +5,17 @@
 export default [
   {
     key: 'GAME', icon: '🎮',
-    name: { zh: '游戏', en: 'Games & Live' },
+    name: { zh: '游戏', en: 'Games' },
     slugs: ['buy-your-country', 'company-adventure', 'witch-web', 'mxd-tools']
   },
   {
     key: 'SOFTWARE', icon: '🧰',
-    name: { zh: '软件', en: 'Handy Tools' },
+    name: { zh: '软件', en: 'Applications' },
     slugs: ['hearai', 'live-stream-pet', 'mxd-bar']
   },
   {
     key: 'DEV', icon: '🛠️',
-    name: { zh: '开发', en: 'For Developers' },
+    name: { zh: '开发', en: 'Developers' },
     slugs: ['tiny-voter', 'git-to-dailyreport']
   }
 ];
