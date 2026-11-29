@@ -2,7 +2,7 @@
 
 **本站代码与全部文案由 AI（Claude）编写维护**——你不需要手写代码，改内容只动 `src/data/` 下的内容文件。
 
-中英**路由分站点**：`/` 英文站（默认），`/zh/*` 中文站。同一 SPA，导航栏切页常驻不刷新；将来网关把 `zh.zhuzhu.website` 指过来即可拆成子域（见 deploy/nginx.conf 注释）。
+**三语路由分站点**：`/` 英文站（默认）、`/zh/*` 简体中文站、`/zh-hant/*` 繁體中文站（繁中不只港澳台，大陆也有人用，所以按文字体系命名而不是 `/tw`）。同一 SPA，导航栏切页常驻不刷新；将来网关把 `zh.` / `hant.` 子域指过来即可拆成子域（见 `deploy/nginx.conf` 注释）。
 
 ## 常用命令
 
@@ -11,7 +11,7 @@ npm install          # 首次
 npm run dev          # 开发 http://localhost:8788（热更新）
 npm run build        # 构建到 dist/
 npm run preview      # 本地预览构建产物
-npm test             # vitest 冒烟测试（26 项，只锁结构与键，不锁句子）
+npm test             # vitest 冒烟测试（29 项，只锁结构与键，不锁句子）
 ```
 
 ## 改内容：只动 src/data/
@@ -19,23 +19,24 @@ npm test             # vitest 冒烟测试（26 项，只锁结构与键，不�
 | 文件 | 管什么 |
 |---|---|
 | `site.js` | **邮箱、GitHub/X/Discord/B站链接**（TODO 占位在这里替换）、base URL、页脚法务链接 `footerLinks`（著作专利/数据隐私/报告 BUG/备案号；`zhOnly: true` 的只在中文站出现，备案号本身是 `text` 字段里的数据不是文案） |
-| `i18n/zh.js` | 中文界面文案（一种语言一个文件，**不要把中英写在一起**） |
-| `i18n/en.js` | 英文界面文案（键名与 `zh.js` 一一对应；缺失回退中文再回退键名） |
-| `i18n/index.js` | 只做聚合 + 开发环境键名对齐告警，一般不用改 |
-| `projects.js` | 作品：增删项目、改介绍。`date: 'YYYY-MM'` 决定**首页时间线**的节点与顺序（旧→新，取自 GitHub 建仓时间，按实际上线日可自行改）；`featured: true` 让节点变黄、标题挂"精选"；**`page: '/hearai'` 表示本站已有详情页**，产品线大菜单和抽屉里该项会链到站内路由（`ProjLink`，不带 `target=_blank`），没有 `page` 的才直接开 GitHub 仓库 |
-| `nav.js` | 导航"产品线"大菜单 + 页脚产品列的矩阵定义 |
+| `i18n/zh.js` | 简体中文界面文案 —— **基准文件**，一种语言一个文件，不要把多种语言写在一起 |
+| `i18n/zh-Hant.js` | 繁體中文（以 zh.js 为基准翻译；键与顺序必须一致，缺键运行时回退简体并在 dev 控制台点名） |
+| `i18n/en.js` | 英文（同样以 zh.js 为基准） |
+| `i18n/index.js` | 只做聚合 + 开发环境的三份词典键名对齐告警，一般不用改 |
+| `projects.js` | 作品：增删项目、改介绍（`name/tagline/desc` 是 `{zh, zhHant, en}` 三语对象，漏写 zhHant 自动回退简体）。`date: 'YYYY-MM'` 决定**首页时间线**的节点与顺序（旧→新，取自 GitHub 建仓时间，按实际上线日可自行改）；`featured: true` 让节点变黄、标题挂"精选"；**`page: '/hearai'` 表示本站已有详情页**，产品线大菜单、抽屉和首页时间线会链到站内路由，没有 `page` 才直接开仓库（`repo` 为 `#` 时时间线的 Goto 置灰不可点） |
+| `nav.js` | 导航"产品线"大菜单的矩阵定义（`name` 也是三语对象）；slug 与 `projects.js` **大小写不敏感**匹配，解析不到项目的那条线整条不渲染 |
 
 ## 目录结构
 
 ```
 index.html                 Vite 入口壳（含默认英文 SEO 标签）
 src/
-  main.jsx / App.jsx       路由与语言上下文（/zh 前缀 → 中文）
+  main.jsx / App.jsx       路由（LANGS × PAGES 自动展开）与语言上下文
   index.css                Tailwind v4 @theme 设计令牌 + 贴纸组件类 + 关键帧
-  data/                    ↑ 内容文件（ES Module）；i18n/ 下 zh.js 与 en.js 分开
-  components/              Header(大菜单/站点切换) Showcase(旗舰位·工作室橱窗) Phone(通用手机外壳·竖放右倾) Timeline(首页时间线：左标题·中年月节点·右介绍) Footer WorkCard Cat Reveal Sprite icons
+  data/                    ↑ 内容文件（ES Module）；i18n/ 下 zh / zh-Hant / en 三个文件
+  components/              Header(大菜单/站点切换) Showcase(旗舰位·工作室橱窗) Phone(通用手机外壳·竖放右倾) Timeline(首页时间线：左标题·中年月节点·右介绍) Footer Cat Reveal Sprite icons
     covers/                只放各产品的"屏幕概念图"(HearAiCover…)，一律塞进 ../Phone 的外壳，换产品不动外壳
-  pages/                   Home(海报+时间线) HearAi(HearAI·橙主题) Byc(Buy Your Country·蓝黑主题) Works About NotFound
+  pages/                   Home(海报+时间线) HearAi(HearAI·橙主题) Byc(Buy Your Country·蓝黑主题) About NotFound（Works 作品页已废除）
   hooks/                   useLang(路径→语言) useRouteMeta(title/desc/canonical/hreflang 随路由更新)
   lib/                     i18n t()/pick() · meow.js 猫咪彩蛋
 public/                    logo.* favicon apple-touch robots.txt sitemap.xml（原样拷贝进 dist）
@@ -79,7 +80,9 @@ rsync -av --delete dist/ user@ecs:/var/www/zhuzhu-studio/dist/
 - **浅色表面必须自带前景色**：`--shell-fg` 是"画在主题底色上的字"的颜色（橙色主题下是白），所以大菜单面板、语言菜单、抽屉白卡、橱窗卡片这些浅色区域一律用 `--shell-on-panel`，绝不继承外壳前景——否则 `/hearai` 上就是白底白字。另有 `--shell-recess`（凹进去的浅色底）与 `--shell-pop / --shell-pop-sm`（主题色硬阴影），`:root` 里的默认值等价于过去写死的 ink/paper/`--shadow-pop*`，主站观感不变
 - **外壳（导航条 / 大菜单 / 抽屉 / 页脚 / 发丝线 / skip-link）一律读 `--shell-*`**，`:root` 里是主站的黄色默认值，`.theme-hearai` 把它整块覆盖成橙色。`App.jsx` 顶部的 `SHELL_BY_PATH`（`/hearai → theme-hearai`、`/byc → theme-byc`）决定最外层套哪个主题类，于是同一套 Header/Footer 在首页是黄的、在 `/hearai` 是橙的、在 `/byc` 是深蓝黑的。**改外壳颜色只改令牌，别在 Header/Footer 里写 `bg-brand`**；新增应用页 = `index.css` 加一块 `.theme-xxx`（把全套 `--shell-*` 一起覆盖掉）+ `App.jsx` 的 `SHELL_BY_PATH` 登记一行
 - 应用页（如 `/hearai`）刻意不用主站的 `.sticker / .btn / .rule-soft / Paw / Phone`——它是独立设计语言；主站页面也不要反过来引用 `--ha-*`
-- **新增一页要同时改四处**：`App.jsx` 的 `/x` + `/zh/x` 两条路由、`hooks/useRouteMeta.js` 的 `pageKey` 映射、`i18n/zh.js` 与 `i18n/en.js` 各自的 `meta.x.{title,desc}`；应用页还要在 `projects.js` 补 `page: '/x'`。少改一处，SEO 或产品线里的链接就会静默失效
+- **新增一页要改三处**：`App.jsx` 的 `PAGES` 加一行（路由按 `LANGS × PAGES` 自动展开，三语路由一次生成）、`hooks/useRouteMeta.js` 的 `pageKey` 映射、三份词典各自的 `meta.x.{title,desc}`；应用页还要在 `projects.js` 补 `page: '/x'`。少改一处，SEO 或产品线里的链接就会静默失效
+- **新增一种语言要改四处**：`hooks/useLang.js` 的 `LANGS`（code / prefix / label / html）、`data/i18n/` 加词典文件并在 `i18n/index.js` 登记、`index.html` 补一条 `hreflang`、`site.js` 的 `sites` 加子域（将来网关用）。`t()` 缺键回退简体、`pick()` 缺 `zhHant` 回退简体，所以翻译可以增量补
+- **繁中前缀是 `/zh-hant` 不是 `/tw`**：繁体中文不只港澳台，按文字体系命名；语言代码 `zh-Hant`、`<html lang="zh-Hant">`、hreflang `zh-Hant` 三处一致
 - **测试里不许写死文案**：`App.test.jsx` 只断言结构（区块 id、`role`、数量）与"键是否命中词典"（`copy(lang,key)` 拿期望值，缺键就抛错）。改句子、改措辞都不该让 `npm test` 变红
 - 导航浮层（产品线大菜单 + 站点切换下拉）**hover 就展开，不用点**：收起走 `openMega / holdMega / dropMega`（离开触发器有 140ms 宽限期，手挪进面板会取消），另有 Esc 与"点到导航条外"兜底，触屏没有 hover 时靠点按钮展开
 - 浮层进出的动画全在 CSS：`.mega-panel, .lang-panel` 默认收起，切 `.is-open` 就双向过渡（`visibility` 带延迟，收起过程才看得见）。**不要在 effect 里给浮层写行内 opacity/transform/visibility**——行内样式盖过类，浮层会再也收不起来；JS 只负责给 `.mega-item` 做错峰入场

@@ -5,28 +5,24 @@
 export default {
   meta: {
     index: {
-      title: 'zhuzhu studio 珠珠工作室 — AI · 游戏 · 小工具',
-      desc: '合肥独立工作室 zhuzhu studio 官网：AI 工具、独立游戏与开源小玩具，70+ 仓库。吉祥物是一只比 ✌️ 的白猫。'
-    },
-    works: {
-      title: '作品 · zhuzhu studio',
-      desc: 'zhuzhu studio 开源作品精选：HearAI、直播宠物 ZhuZhu、MicYou、公司大冒险等 12 个项目。'
+      title: 'ZHUZHU Studio',
+      desc: ''
     },
     about: {
-      title: '关于 · zhuzhu studio',
-      desc: '一个人 + 一群 AI 搭档 + 一只比 ✌️ 的白猫，在合肥做了 70 多个开源仓库。'
+      title: '关于',
+      desc: ''
     },
     hearai: {
-      title: 'HearAI · 听力训练 · zhuzhu studio',
-      desc: 'HearAI 用生成式 AI 大模型无限生成听力材料：同一句话多种音色，按复习情况强化记忆。支持 Android、iOS 与 Chrome 扩展。'
+      title: 'HearAI',
+      desc: ''
     },
     byc: {
-      title: 'Buy Your Country · zhuzhu studio',
-      desc: '在手机上的世界地图里买城市、定税率、收税款，连片的领地合成一面旗。税率 0–30%，新买的城市 10 分钟内抢不走。'
+      title: 'Buy Your Country',
+      desc: ''
     },
     404: {
-      title: '404 · 喵？ · zhuzhu studio',
-      desc: '这只猫走丢了。'
+      title: '404 · 喵？',
+      desc: ''
     }
   },
   nav: {
@@ -121,14 +117,6 @@ export default {
     title: '不止如此',
     sub: '软件、游戏、AI、数据，我们一直在努力前进。',
     star: '精选'
-  },
-  works: {
-    title: '作品仓库',
-    sub: '每一个都真的能用。点击卡片去 GitHub 看源码。',
-    f: { all: '全部', ai: 'AI', game: '游戏', tool: '小工具' },
-    active: '维护中',
-    archived: '已归档',
-    moreRepos: '更多仓库'
   },
   about: {
     title: 'ZHUZHU Studio',

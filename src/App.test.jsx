@@ -3,6 +3,7 @@ import { render, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import App from "./App";
 import { t, pick } from "./lib/i18n";
+import { LANGS } from "./hooks/useLang";
 import DICT from "./data/i18n";
 import PROJECTS from "./data/projects";
 import NAV from "./data/nav";
@@ -26,10 +27,14 @@ const at = (path) =>
   );
 const q = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const main = () => document.querySelector("main");
-const cards = () => q("main .sticker").length;
-const chips = () => q('[role="group"] .chip');
-const pressed = () => chips().filter((c) => c.getAttribute("aria-pressed") === "true");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const leaves = (o, p = "", out = []) => {
+  for (const [k, v] of Object.entries(o)) {
+    const key = p ? p + "." + k : k;
+    typeof v === "object" && v !== null ? leaves(v, key, out) : out.push(key);
+  }
+  return out;
+};
 
 beforeAll(() => {
   /* jsdom 里没有 index.html，useRouteMeta 只改已存在的标签；补上壳子里那几个 SEO 位 */
@@ -40,7 +45,7 @@ beforeAll(() => {
       '<meta property="og:title" content="">',
       '<meta property="og:description" content="">',
       '<link rel="canonical" href="">',
-      ...["en", "zh", "x-default"].map(
+      ...["en", "zh-CN", "zh-Hant", "x-default"].map(
         (h) => `<link rel="alternate" hreflang="${h}" href="">`,
       ),
     ].join(""),
@@ -218,7 +223,7 @@ describe("英文站（默认）", () => {
 
     fireEvent.mouseEnter(btn);
     expect(wrap.classList.contains("is-open")).toBe(true);
-    expect(q('[role="menuitem"]', card).length).toBe(2);
+    expect(q('[role="menuitem"]', card).length).toBe(LANGS.length);
     // 外壳紧贴 trigger（缝隙由 pt-2 垫成热区），否则鼠标一挪就触发外层 mouseleave
     expect(wrap.classList.contains("top-full")).toBe(true);
 
@@ -340,25 +345,13 @@ describe("英文站（默认）", () => {
     expect(document.querySelector("header").classList.contains("bg-brand")).toBe(false);
   });
 
-  it("/works：卡片数 = 作品总数，筛选 chip 4 个且只有一个 pressed", () => {
+  it("/works 已废除：走 404，并且 404 页撑满一屏", () => {
     at("/works");
-    expect(cards()).toBe(PROJECTS.length);
-    expect(chips().length).toBe(4);
-    expect(pressed().length).toBe(1);
-  });
-
-  it("/works?cat=game 直达筛选，命中数与数据一致", () => {
-    at("/works?cat=game");
-    expect(cards()).toBe(PROJECTS.filter((p) => p.category === "game").length);
-    expect(pressed()[0].textContent).toBe(copy("en", "works.f.game"));
-  });
-
-  it("点 chip 切换分类，再点「全部」还原", () => {
-    at("/works");
-    fireEvent.click(chips()[2]); // game
-    expect(cards()).toBe(PROJECTS.filter((p) => p.category === "game").length);
-    fireEvent.click(chips()[0]); // all
-    expect(cards()).toBe(PROJECTS.length);
+    expect(main()?.textContent).toContain(copy("en", "misc.nfTitle"));
+    // 只有一层 main（NotFound 内层是 section，不能嵌套 main）
+    expect(q("main").length).toBe(1);
+    expect(q("main main").length).toBe(0);
+    expect(!!document.querySelector("#nf-title")).toBe(true);
   });
 
   it("/about：区块都能指到自己的标题，原则卡数量跟词典一致", () => {
@@ -442,11 +435,21 @@ describe("中文站 /zh", () => {
     ).toContain("/zh");
   });
 
-  it("/zh 站内链接都带 /zh 前缀，作品数不变", () => {
-    at("/zh/works");
+  it("/zh 站内链接都带 /zh 前缀，语言菜单列出全部语言", () => {
+    at("/zh/about");
+    expect(document.querySelector('header a[href="/zh"]')).toBeTruthy();
     expect(document.querySelector('header nav a[href="/zh/about"]')).toBeTruthy();
-    expect(cards()).toBe(PROJECTS.length);
-    expect(pressed()[0].textContent).toBe(copy("zh", "works.f.all"));
+    const items = q('header [role="menuitem"]');
+    expect(items.map((a) => a.getAttribute("href"))).toEqual([
+      "/about",
+      "/zh/about",
+      "/zh-hant/about",
+    ]);
+    expect(items.map((a) => a.getAttribute("hreflang"))).toEqual([
+      "en",
+      "zh-CN",
+      "zh-Hant",
+    ]);
   });
 
   it("/zh/hearai：中文文案 + canonical 带 /zh", () => {
@@ -485,5 +488,67 @@ describe("中文站 /zh", () => {
     // 备案号是数据不是文案：不进词典，链接同样是占位 #
     const link = q("a", f).find((a) => a.textContent === icp.text);
     expect(link.getAttribute("href")).toBe(icp.url);
+  });
+});
+
+describe("繁體站 /zh-hant", () => {
+  it("/zh-hant：html lang=zh-Hant，文案取自繁中词典", () => {
+    at("/zh-hant");
+    expect(document.documentElement.lang).toBe("zh-Hant");
+    expect(document.getElementById("hero-title")?.textContent).toBe(
+      copy("zh-Hant", "hero.title"),
+    );
+    expect(main()?.textContent).not.toMatch(/byc\.[a-z]/);
+    expect(
+      document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+    ).toContain("/zh-hant");
+    // hreflang 三语齐全，且都指向同一个页面的不同前缀
+    const alt = q('link[rel="alternate"]').map((l) => [
+      l.getAttribute("hreflang"),
+      l.getAttribute("href"),
+    ]);
+    expect(alt).toEqual([
+      ["en", `${SITE.base}/`],
+      ["zh-CN", `${SITE.base}/zh`],
+      ["zh-Hant", `${SITE.base}/zh-hant`],
+      ["x-default", `${SITE.base}/`],
+    ]);
+  });
+
+  it("/zh-hant：产品线名称读 zhHant 字段，备案号只出现在简中站", () => {
+    at("/zh-hant");
+    fireEvent.mouseEnter(
+      document.querySelector('header [aria-controls="mega-panel"]'),
+    );
+    const panel = document.getElementById("mega-panel");
+    const resolvable = NAV.filter((l) =>
+      l.slugs.some((s) =>
+        PROJECTS.some((x) => String(x.slug).toLowerCase() === String(s).toLowerCase()),
+      ),
+    );
+    expect(resolvable.length).toBeGreaterThan(0);
+    resolvable.forEach((l) => expect(panel.textContent).toContain(l.name.zhHant));
+    // 备案号是大陆 ICP，繁中站不该出现
+    const icp = SITE.footerLinks.find((l) => l.key === "icp");
+    expect(q("#contact a").map((a) => a.textContent)).not.toContain(icp.text);
+  });
+
+  it("/zh-hant/byc：应用页 + 主题一起生效", () => {
+    at("/zh-hant/byc");
+    expect(document.querySelector(".theme-byc")).toBeTruthy();
+    expect(document.getElementById("byc-title")?.textContent).toBe(
+      copy("zh-Hant", "byc.title"),
+    );
+    expect(
+      document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+    ).toContain("/zh-hant/byc");
+  });
+});
+
+describe("词典", () => {
+  it("三份词典键树一致（以 zh 为基准，缺键/多键都会红）", () => {
+    const base = leaves(DICT.zh).sort();
+    expect(leaves(DICT["zh-Hant"]).sort()).toEqual(base);
+    expect(leaves(DICT.en).sort()).toEqual(base);
   });
 });

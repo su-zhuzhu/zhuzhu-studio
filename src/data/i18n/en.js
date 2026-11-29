@@ -5,28 +5,24 @@
 export default {
   meta: {
     index: {
-      title: 'ZHUZHU Studio — AI · Games · Tiny Tools',
-      desc: 'Official site of zhuzhu studio, an indie studio from Hefei: AI tools, indie games and open-source toys — 70+ repos. The mascot is a white cat flashing ✌️.'
-    },
-    works: {
-      title: 'Works · zhuzhu studio',
-      desc: 'Selected open-source works by zhuzhu studio: HearAI, ZhuZhu the stream pet, MicYou, Company Adventure and 12 projects in all.'
+      title: 'ZHUZHU Studio',
+      desc: ''
     },
     about: {
-      title: 'About · zhuzhu studio',
-      desc: 'One human, a squad of AI copilots and a white cat flashing ✌️ — 70+ open-source repos from Hefei.'
+      title: 'About',
+      desc: ''
     },
     hearai: {
-      title: 'HearAI · Listening · zhuzhu studio',
-      desc: 'HearAI generates endless listening material with generative AI: one sentence in many voices, reinforced by your review history. Android, iOS and a Chrome extension.'
+      title: 'HearAI',
+      desc: ''
     },
     byc: {
-      title: 'Buy Your Country · zhuzhu studio',
-      desc: 'Buy cities on a world map from your phone browser, set the tax and collect: adjacent land flies one merged flag, tax 0–30%, and a fresh purchase cannot be raided for 10 minutes.'
+      title: 'Buy Your Country',
+      desc: ''
     },
     404: {
-      title: '404 · Meow? · zhuzhu studio',
-      desc: 'This cat got lost.'
+      title: '404',
+      desc: ''
     }
   },
   nav: {
@@ -121,14 +117,6 @@ export default {
     title: 'But there’s more',
     sub: 'Software, games, AI, data — we keep pushing forward.',
     star: 'Featured'
-  },
-  works: {
-    title: 'Work repositories',
-    sub: 'Everything here actually works. Click a card for the source on GitHub.',
-    f: { all: 'All', ai: 'AI', game: 'Games', tool: 'Tools' },
-    active: 'Active',
-    archived: 'Archived',
-    moreRepos: 'More repos'
   },
   about: {
     title: 'ZHUZHU Studio',

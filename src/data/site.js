@@ -7,10 +7,12 @@
  */
 export default {
   base: 'https://zhuzhu.website',
-  /* 站点切换器的目标域名（网关映射好后改 zh 即可） */
+  /* 站点切换器的目标域名（网关映射好后改这里即可）；
+     键名与 hooks/useLang 的 LANGS[].code 对应 */
   sites: {
     en: 'https://zhuzhu.website',
-    zh: 'https://zh.zhuzhu.website' // TODO: 网关上的中文站域名
+    zh: 'https://zh.zhuzhu.website',      // TODO: 网关上的简中站域名
+    'zh-Hant': 'https://hant.zhuzhu.website' // TODO: 网关上的繁中站域名
   },
   email: 'mailto:muyu.zhouyu@gmail.com', // TODO: 替换为真实邮箱
   bycPlay: 'https://byc.zhuzhu.website', // TODO: Buy Your Country 的手机页游地址（占位）

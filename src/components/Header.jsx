@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { animate, stagger } from "motion";
-import { useLang, pathFor } from "../hooks/useLang";
+import { useLang, LANGS, stripLang, pathFor } from "../hooks/useLang";
 import { t, pick, reducedMotion } from "../lib/i18n";
 import NAV from "../data/nav";
 import PROJECTS from "../data/projects";
@@ -111,7 +111,7 @@ export default function Header() {
     };
   }, []);
 
-  const clean = loc.pathname.replace(/^\/zh/, "") || "/";
+  const clean = stripLang(loc.pathname); // 语言前缀由 LANGS 决定，不要写死 /zh
   /* 与条内图标按钮同高（30px），按钮和链接都用 inline-flex，避免一个是行盒一个是块盒导致的错位 */
   const linkCls =
     "inline-flex h-[30px] items-center gap-1 rounded-full border-2 border-transparent px-3 text-[.85rem] font-semibold leading-none hover:bg-[var(--shell-hover)] hover:border-[var(--shell-hover-border)] hover:no-underline";
@@ -227,17 +227,18 @@ export default function Header() {
           aria-label="Sites"
           className="min-w-[148px] rounded-[18px] border-[3px] border-[var(--shell-edge)] bg-[var(--shell-card)] p-1.5 text-[var(--shell-on-panel)] shadow-[var(--shell-pop)]"
         >
-          {["en", "zh"].map((k) => {
-            const current = k === lang;
+          {LANGS.map((l) => {
+            const current = l.code === lang;
             return (
               <Link
-                key={k}
+                key={l.code}
                 role="menuitem"
-                to={pathFor(k, clean)}
+                hrefLang={l.html}
+                to={pathFor(l.code, clean)}
                 aria-current={current || undefined}
                 className={`flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-[.85rem] font-bold no-underline text-[var(--shell-on-panel)] ${current ? "bg-[var(--shell-active)] cursor-default" : "hover:bg-[var(--shell-soft)]"}`}
               >
-                {k === "en" ? "English" : "简体中文"}
+                {l.label}
                 {current && <span aria-hidden="true">✓</span>}
               </Link>
             );
@@ -255,7 +256,7 @@ export default function Header() {
       onClick={() => setLangOpen(false)}
     >
       <nav
-        className="nav-bar container-zz flex min-h-[42px] items-center justify-between gap-3"
+        className="nav-bar container-zz flex min-h-[var(--nav-bar)] items-center justify-between gap-3"
         aria-label="Main"
       >
         <Link
