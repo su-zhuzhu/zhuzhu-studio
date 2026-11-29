@@ -47,7 +47,7 @@ export default function HearAi() {
           <p className="mx-auto mt-5 max-w-[38ch] text-[clamp(1.02rem,2.6vw,1.22rem)] leading-[1.7] text-white/95">
             {t(lang, "hearai.lead")}
           </p>
-          <p className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
+          <p className="mt-8 mb-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
             <a
               href="#hearai-get"
               className={`${pill} bg-white text-[var(--ha-primary)] shadow-[0_10px_28px_rgb(0_0_0/.14)]`}

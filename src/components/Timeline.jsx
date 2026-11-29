@@ -1,4 +1,5 @@
-import { useLang } from "../hooks/useLang";
+import { Link } from "react-router-dom";
+import { useLang, pathFor } from "../hooks/useLang";
 import { t, pick } from "../lib/i18n";
 import PROJECTS from "../data/projects";
 import Reveal from "./Reveal";
@@ -72,14 +73,34 @@ export default function Timeline() {
               {pick(lang, p.desc)}
             </p>
             <p className="m-0 mt-2">
-              <a
-                href={p.repo}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-mono text-[.78rem] font-bold underline underline-offset-4 decoration-2 hover:no-underline"
-              >
-                Goto ↗
-              </a>
+              {/* 有本站详情页 → 站内跳转；只有 repo → 开仓库；两者都没有 → 置灰不可点 */}
+              {p.page ? (
+                <Link
+                  data-goto
+                  to={pathFor(lang, p.page)}
+                  className="font-mono text-[.78rem] font-bold underline underline-offset-4 decoration-2 hover:no-underline"
+                >
+                  Goto ↗
+                </Link>
+              ) : p.repo && p.repo !== "#" ? (
+                <a
+                  data-goto
+                  href={p.repo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono text-[.78rem] font-bold underline underline-offset-4 decoration-2 hover:no-underline"
+                >
+                  Goto ↗
+                </a>
+              ) : (
+                <span
+                  data-goto=""
+                  aria-disabled="true"
+                  className="font-mono text-[.78rem] font-bold text-ink/30 select-none"
+                >
+                  Goto ↗
+                </span>
+              )}
             </p>
           </div>
         </Reveal>

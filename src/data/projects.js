@@ -12,7 +12,7 @@
  */
 export default [
   {
-    slug: 'buy-your-country', date: '2026-11', featured: true,
+    slug: 'buy-your-country', date: '2026-11', featured: true, page: '/byc',
     name: { zh: 'Buy Your Country', en: 'Buy Your Country' },
     tagline: { zh: '买下你的国家', en: 'The AI assistant that makes sound visible' },
     desc: {
@@ -39,7 +39,7 @@ export default [
       zh: '专门面向直播场景的虚拟陪伴宠物，本地语气驱动动画表演。首个角色为奇魔猪，未来可以扩展。',
       en: 'Real-time speech recognition and AI captions that let the Deaf community "see" conversations. A full family of apps: Flutter, React Native, a Chrome extension and a NestJS backend.'
     },
-    repo: '#',
+    repo: 'https://github.com/su-zhuzhu/livestream-pet-zhuzhu',
   },
   {
     slug: 'mxd-bar', date: '2026-08', featured: false,
@@ -49,7 +49,7 @@ export default [
       zh: '提供 BOSS计时、EXP效率计算、999打卡、商人刷新通知，体积只有4M。',
       en: 'Real-time speech recognition and AI captions that let the Deaf community "see" conversations. A full family of apps: Flutter, React Native, a Chrome extension and a NestJS backend.'
     },
-    repo: '#',
+    repo: 'https://github.com/su-zhuzhu/mxd-bar',
   },
   {
     slug: 'tiny-voter', date: '2026-06', featured: false,
@@ -59,7 +59,7 @@ export default [
       zh: '以社区真实需求为导向的轻量化投票系统，可内嵌于软件或游戏中，作为社区共建的决策工具。用户可提交需求，社区成员通过免费票或付费票表达支持，管理员负责审核需求并推动落地实施。',
       en: 'Real-time speech recognition and AI captions that let the Deaf community "see" conversations. A full family of apps: Flutter, React Native, a Chrome extension and a NestJS backend.'
     },
-    repo: '#',
+    repo: 'https://github.com/su-zhuzhu/tiny-voter',
   },
   {
     slug: 'company-adventure', date: '2026-06', featured: false,
@@ -69,7 +69,7 @@ export default [
       zh: '放置类MMORPG 光怪陆离的公司大冒险 ~！招聘自己的 Team 去出差吧！',
       en: 'Real-time speech recognition and AI captions that let the Deaf community "see" conversations. A full family of apps: Flutter, React Native, a Chrome extension and a NestJS backend.'
     },
-    repo: '#',
+    repo: 'https://github.com/su-zhuzhu/company_adventure',
   },
   {
     slug: 'git-to-dailyreport', date: '2024-04', featured: false,
@@ -79,6 +79,6 @@ export default [
       zh: '将Git日志通过大模型自动转换成每日工作报告。',
       en: 'Real-time speech recognition and AI captions that let the Deaf community "see" conversations. A full family of apps: Flutter, React Native, a Chrome extension and a NestJS backend.'
     },
-    repo: '#',
+    repo: 'https://github.com/su-zhuzhu/git-to-dailyreport',
   }
 ];

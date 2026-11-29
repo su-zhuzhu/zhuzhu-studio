@@ -33,7 +33,7 @@ export default function Showcase({ className = "" }) {
     <div
       data-showcase
       aria-label={t(lang, "showcase.window")}
-      className={`flex select-none flex-col gap-2 rounded-[22px] border-[3px] border-[var(--shell-edge)] bg-white p-3 text-[var(--shell-on-panel)] shadow-[var(--shell-pop-sm)] ${className}`}
+      className={`flex select-none flex-col gap-2 rounded-[22px] border-[3px] border-[var(--shell-edge)] bg-[var(--shell-card)] p-3 text-[var(--shell-on-panel)] shadow-[var(--shell-pop-sm)] ${className}`}
     >
       {/* 铭牌 */}
       <div className="flex shrink-0 items-baseline gap-2 px-1">

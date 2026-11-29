@@ -40,6 +40,8 @@
   --shell-hover: #ffffff;
   --shell-hover-border: var(--color-ink);
   --shell-panel: var(--color-paper);
+  /* 卡片表面：深色主题下必须是深色，否则白底配 --shell-on-panel 的近白字会看不见 */
+  --shell-card: #ffffff;
   --shell-soft: var(--color-brand-soft);
   --shell-active: var(--color-brand);
   --shell-hair: rgb(31 27 22 / 0.14);
@@ -283,6 +285,7 @@ select,
   --shell-hover: rgb(255 255 255 / 0.16);
   --shell-hover-border: rgb(255 255 255 / 0.7);
   --shell-panel: var(--ha-surface);
+  --shell-card: var(--ha-surface);
   --shell-soft: var(--ha-primary-container);
   --shell-active: var(--ha-primary-soft);
   --shell-hair: rgb(0 0 0 / 0.12);
@@ -294,6 +297,44 @@ select,
   --shell-pop-sm: 4px 4px 0 var(--ha-on-primary-container);
   color: var(--ha-on-surface);
   background: var(--ha-bg);
+}
+
+/* Buy Your Country —— 蓝黑夜航图：深色底 + 亮蓝高亮 + 等宽数字 */
+.theme-byc {
+  --byc-bg: #070b16;
+  --byc-bg-2: #0a1120;
+  --byc-surface: #0e1628;
+  --byc-surface-2: #131e34;
+  --byc-fg: #e9effc;
+  --byc-variant: #93a5c6;
+  --byc-line: rgb(147 165 198 / 0.2);
+  --byc-accent: #3f7dff;
+  --byc-accent-soft: #17305e;
+  --byc-accent-2: #58d6ff;
+  --byc-elev: 0 30px 70px -34px rgb(0 0 0 / 0.9);
+  --byc-radius: 18px;
+  /* 外壳：深色导航 + 深色浮层，保证橙/黄元素不会漏进来 */
+  --shell-bg: var(--byc-bg);
+  --shell-fg: var(--byc-fg);
+  --shell-edge: #1c2b48;
+  --shell-on-bg: rgb(233 239 252 / 0.6);
+  --shell-hover: rgb(233 239 252 / 0.1);
+  --shell-hover-border: rgb(233 239 252 / 0.45);
+  --shell-panel: var(--byc-bg-2);
+  --shell-card: var(--byc-surface);
+  --shell-soft: var(--byc-accent-soft);
+  --shell-active: var(--byc-accent);
+  --shell-hair: rgb(147 165 198 / 0.18);
+  --shell-on-panel: var(--byc-fg);
+  --shell-recess: #0a1120;
+  --shell-pop: 0 0 0 1px var(--byc-line);
+  --shell-pop-sm: 0 0 0 1px var(--byc-line);
+  color: var(--byc-fg);
+  background: var(--byc-bg);
+}
+/* 深色主题里"当前项"的字要跟着变白，否则黄底黑字那套会刺眼 */
+.theme-byc .bg-\[var\(--shell-active\)\] {
+  color: #fff;
 }
 
 /* ---------- 工作室橱窗（旗舰位）：陈列柜，一页一页换 ---------- */

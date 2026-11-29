@@ -13,6 +13,7 @@ export default {
     zh: 'https://zh.zhuzhu.website' // TODO: 网关上的中文站域名
   },
   email: 'mailto:muyu.zhouyu@gmail.com', // TODO: 替换为真实邮箱
+  bycPlay: 'https://byc.zhuzhu.website', // TODO: Buy Your Country 的手机页游地址（占位）
   social: [
     { key: 'github', url: 'https://github.com/su-zhuzhu' },
     { key: 'x', url: 'https://x.com/TODO-zhuzhu' },

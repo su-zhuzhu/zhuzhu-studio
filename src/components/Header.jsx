@@ -225,7 +225,7 @@ export default function Header() {
         <div
           role="menu"
           aria-label="Sites"
-          className="min-w-[148px] rounded-[18px] border-[3px] border-[var(--shell-edge)] bg-white p-1.5 text-[var(--shell-on-panel)] shadow-[var(--shell-pop)]"
+          className="min-w-[148px] rounded-[18px] border-[3px] border-[var(--shell-edge)] bg-[var(--shell-card)] p-1.5 text-[var(--shell-on-panel)] shadow-[var(--shell-pop)]"
         >
           {["en", "zh"].map((k) => {
             const current = k === lang;
@@ -302,15 +302,15 @@ export default function Header() {
 
         {/* 汉堡 */}
         <button
-          className="relative flex h-[36px] w-[36px] flex-col items-center justify-center gap-[4px] rounded-full border-2 border-[var(--shell-on-bg)] bg-white md:hidden before:absolute before:-inset-1.5 before:content-['']"
+          className="relative flex h-[36px] w-[36px] flex-col items-center justify-center gap-[4px] rounded-full border-2 border-[var(--shell-on-bg)] bg-[var(--shell-card)] md:hidden before:absolute before:-inset-1.5 before:content-['']"
           aria-expanded={drawer}
           aria-controls="nav-drawer"
           aria-label={t(lang, "nav.menu")}
           onClick={() => setDrawer(!drawer)}
         >
-          <span className="h-[3px] w-5 rounded bg-ink" />
-          <span className="h-[3px] w-5 rounded bg-ink" />
-          <span className="h-[3px] w-5 rounded bg-ink" />
+          <span className="h-[3px] w-5 rounded bg-[var(--shell-on-panel)]" />
+          <span className="h-[3px] w-5 rounded bg-[var(--shell-on-panel)]" />
+          <span className="h-[3px] w-5 rounded bg-[var(--shell-on-panel)]" />
         </button>
       </nav>
 
@@ -342,14 +342,14 @@ export default function Header() {
         >
           <Link
             to={pathFor(lang, "/about")}
-            className="rounded-full border-2 border-[var(--shell-edge)] bg-white py-2 text-center font-semibold text-[var(--shell-on-panel)] no-underline"
+            className="rounded-full border-2 border-[var(--shell-edge)] bg-[var(--shell-card)] py-2 text-center font-semibold text-[var(--shell-on-panel)] no-underline"
           >
             {t(lang, "nav.contact")}
           </Link>
           {lines.map((line) => (
             <details
               key={line.key}
-              className="overflow-hidden rounded-[18px] border-[3px] border-[var(--shell-edge)] bg-white"
+              className="overflow-hidden rounded-[18px] border-[3px] border-[var(--shell-edge)] bg-[var(--shell-card)]"
             >
               <summary className="cursor-pointer list-none px-4 py-3 font-extrabold">
                 <span aria-hidden="true">{line.icon}</span>{" "}

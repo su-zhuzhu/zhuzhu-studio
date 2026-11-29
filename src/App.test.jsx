@@ -89,19 +89,32 @@ describe("英文站（默认）", () => {
     expect(document.querySelector('main img[src="/logo.svg"]')).toBe(null);
   });
 
-  it("首页时间线：收录全部作品，节点按日期升序，入口只有一个 GitHub 链接且标题不可点", () => {
+  it("首页时间线：节点按日期升序，Goto 三态（站内页 / 外链 / 置灰）", () => {
     at("/");
     const dates = q("main [data-tl-date]").map((e) => e.getAttribute("data-tl-date"));
     expect(dates).toEqual([...PROJECTS.map((p) => p.date)].sort());
-    const rows = q("main [data-tl-row]");
-    expect(rows.length).toBe(PROJECTS.length);
-    rows.forEach((r) => {
-      // 标题是 h3 纯文字（不可点），整行只有右侧一个出口链接（不认 URL 长什么样）
-      const title = r.querySelector("h3");
-      expect(title).toBeTruthy();
-      expect(title.querySelector("a")).toBe(null);
-      expect(q("a", r).length).toBe(1);
-    });
+    expect(q("main [data-tl-row]").length).toBe(PROJECTS.length);
+    expect(q("main [data-goto]").length).toBe(PROJECTS.length);
+
+    // 标题永远是纯 h3，不带链接
+    const titles = q("main [data-tl-row] h3");
+    expect(titles.length).toBe(PROJECTS.length);
+    titles.forEach((h) => expect(h.querySelector("a")).toBe(null));
+
+    const hasPage = PROJECTS.filter((x) => x.page);
+    const hasRepo = PROJECTS.filter((x) => !x.page && x.repo && x.repo !== "#");
+    const neither = PROJECTS.filter((x) => !x.page && (!x.repo || x.repo === "#"));
+
+    // 有站内详情页 → 指向站内路由
+    hasPage.forEach((x) =>
+      expect(!!document.querySelector(`main a[data-goto][href="${x.page}"]`)).toBe(true),
+    );
+    // 只有仓库 → 外链新标签
+    expect(q("main a[data-goto][target]").length).toBe(hasRepo.length);
+    // 两者都没有 → 置灰，且不能还是可点的 <a>
+    const off = q('main [data-goto][aria-disabled="true"]');
+    expect(off.length).toBe(neither.length);
+    off.forEach((e) => expect(e.tagName).toBe("SPAN"));
     expect(document.querySelector("section[aria-labelledby='releases-title']")).toBeTruthy();
   });
 
@@ -241,10 +254,72 @@ describe("英文站（默认）", () => {
     expect(showcase.querySelector(".bg-\\[var\\(--shell-recess\\)\\]")).toBeTruthy();
   });
 
+  it("/byc：蓝黑主题接管外壳，四步玩法 + 四条规则 + 榜单", () => {
+    at("/byc");
+    const root = document.querySelector(".theme-byc");
+    expect(root).toBeTruthy();
+    expect(root.contains(document.querySelector("header"))).toBe(true);
+    expect(root.contains(document.querySelector("footer"))).toBe(true);
+    expect(document.getElementById("byc-title")?.textContent).toBe(
+      copy("en", "byc.title"),
+    );
+    // 页眉/榜单标题也必须在词典里（缺键时 t() 会把键名直接印到屏幕上）
+    // 页面上的句子都必须来自词典：缺键时 t() 会把键名印出来，这条能兜住
+    expect(main()?.textContent).toContain(copy("en", "byc.lead"));
+    expect(main()?.textContent).toContain(copy("en", "byc.statsNote"));
+    expect(main()?.textContent).not.toMatch(/byc\.[a-z]/);
+    expect(q("main [data-byc-step]").length).toBe(4);
+    expect(q("main [data-byc-rule]").length).toBe(4);
+    // 实时统计：三个大盘数字 + 两面榜单各三项
+    expect(q("main [data-byc-stat]").length).toBe(3);
+    expect(q("main [data-byc-board]").length).toBe(4); // 旗 / 玩家 / 热度 / 价值
+    expect(q("main [data-byc-flag]").length).toBe(3);
+    expect(q("main [data-byc-player]").length).toBe(3);
+    expect(q("main [data-byc-hot]").length).toBe(3);
+    expect(q("main [data-byc-value]").length).toBe(3);
+    expect(main()?.textContent).toContain(copy("en", "byc.boardHotTitle"));
+    expect(main()?.textContent).toContain(copy("en", "byc.boardValueTitle"));
+    expect(main()?.textContent).toContain(copy("en", "byc.statsTitle"));
+    // 不再介绍怎么开发
+    expect(main()?.textContent).not.toMatch(/NestJS|Prisma|MapLibre|PMTiles/);
+    // 深色页不该混进主站贴纸件
+    expect(q("main .sticker").length).toBe(0);
+    expect(main()?.querySelector("[data-showcase], [data-phone]")).toBe(null);
+    expect(document.querySelector('link[rel="canonical"]').getAttribute("href")).toBe(
+      `${SITE.base}/byc`,
+    );
+  });
+
+  it("/byc 深色主题下，导航与橱窗不允许写死白底（否则近白文字看不见）", () => {
+    at("/byc");
+    fireEvent.mouseEnter(
+      document.querySelector('header [aria-controls="mega-panel"]'),
+    );
+    const header = document.querySelector("header");
+    const box = document.querySelector("#mega-panel [data-showcase]");
+    expect(box).toBeTruthy();
+    // 外壳区域内（含抽屉/浮层）不该出现字面 bg-white，必须走 --shell-card
+    const offenders = [header, ...q("#mega-panel *")].filter((el) =>
+      el.classList.contains("bg-white"),
+    );
+    expect(offenders.length).toBe(0);
+    expect(box.className).toContain("bg-[var(--shell-card)]");
+    expect(box.className).toContain("text-[var(--shell-on-panel)]");
+    // 语言菜单的可见卡片（外壳本身不上色，只管定位与动画）
+    expect(
+      document.querySelector("header .lang-panel [role=\"menu\"]").className,
+    ).toContain("bg-[var(--shell-card)]");
+  });
+
   it("产品线：有本站详情页的项目指向站内，其它仍然开 GitHub", () => {
     at("/");
     fireEvent.mouseEnter(
       document.querySelector('header [aria-controls="mega-panel"]'),
+    );
+    const withPage = PROJECTS.filter((x) => x.page);
+    expect(withPage.length).toBeGreaterThan(0);
+    withPage.forEach((x) =>
+      expect(!!document.querySelector(`#mega-panel ul a[href="${x.page}"]`)).toBe(true),
     );
     const hearaiLink = document.querySelector('#mega-panel ul a[href="/hearai"]');
     expect(hearaiLink).toBeTruthy();
@@ -298,7 +373,7 @@ describe("英文站（默认）", () => {
     expect(q('section[aria-labelledby="principles-title"] > div > div').length).toBe(nP);
   });
 
-  it("/hearai：带自己的主题色，四张功能卡 + 五个获取入口", () => {
+  it("/hearai：带自己的主题色，四张功能卡 + 获取清单与词典一致", () => {
     at("/hearai");
     const p = PROJECTS.find((x) => x.slug === "hearai");
     const root = document.querySelector(".theme-hearai");
@@ -312,7 +387,12 @@ describe("英文站（默认）", () => {
     expect(main()?.querySelector("[data-phone], [data-showcase]")).toBe(null);
     // 结构：核心功能 4 卡 / 获取 5 行 / 收尾标题
     expect(q('section[aria-labelledby="hearai-feat-title"] h3').length).toBe(4);
-    expect(q("#hearai-get li a").length).toBe(5);
+    // 获取入口数量跟着词典键数走（排除同前缀的 getTitle/getSub），增删渠道不用改测试
+    const getKeys = Object.keys(DICT.en.hearai).filter(
+      (k) => /^get[A-Z]/.test(k) && !["getTitle", "getSub"].includes(k),
+    );
+    expect(getKeys.length).toBeGreaterThan(0);
+    expect(q("#hearai-get li a").length).toBe(getKeys.length);
     expect(!!document.getElementById("hearai-end-title")).toBe(true);
     expect(main()?.textContent).toContain(pick("en", p.tagline));
     expect(document.querySelector('link[rel="canonical"]').getAttribute("href")).toBe(
@@ -378,6 +458,22 @@ describe("中文站 /zh", () => {
     expect(
       document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
     ).toContain("/zh/hearai");
+  });
+
+  it("/zh/byc：中文文案 + canonical 带 /zh/byc", () => {
+    at("/zh/byc");
+    expect(document.documentElement.lang).toBe("zh-CN");
+    expect(document.getElementById("byc-title")?.textContent).toBe(
+      copy("zh", "byc.title"),
+    );
+    expect(document.querySelector(".theme-byc")).toBeTruthy();
+    // 单边删键时中文页也会把键名印出来，这里也守一遍
+    expect(main()?.textContent).not.toMatch(/byc\.[a-z]/);
+    expect(main()?.textContent).toContain(copy("zh", "byc.boardHotTitle"));
+    expect(main()?.textContent).toContain(copy("zh", "byc.boardValueTitle"));
+    expect(
+      document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+    ).toContain("/zh/byc");
   });
 
   it("/zh 页脚比英文站多一条备案号", () => {
