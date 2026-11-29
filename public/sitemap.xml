@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://zhuzhu.website/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zhuzhu.website/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://zhuzhu.website/zh/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zhuzhu.website/"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://zhuzhu.website/zh/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zhuzhu.website/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://zhuzhu.website/zh/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zhuzhu.website/"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://zhuzhu.website/works.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zhuzhu.website/works.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://zhuzhu.website/zh/works.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zhuzhu.website/works.html"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://zhuzhu.website/zh/works.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zhuzhu.website/works.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://zhuzhu.website/zh/works.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zhuzhu.website/works.html"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://zhuzhu.website/about.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zhuzhu.website/about.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://zhuzhu.website/zh/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zhuzhu.website/about.html"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://zhuzhu.website/zh/about.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zhuzhu.website/about.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://zhuzhu.website/zh/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zhuzhu.website/about.html"/>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+</urlset>

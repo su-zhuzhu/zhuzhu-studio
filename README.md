@@ -1,0 +1,78 @@
+# zhuzhu studio 品牌官网（React + Vite + Tailwind CSS）
+
+**本站代码与全部文案由 AI（Claude）编写维护**——你不需要手写代码，改内容只动 `src/data/` 下的内容文件。
+
+中英**路由分站点**：`/` 英文站（默认），`/zh/*` 中文站。同一 SPA，导航栏切页常驻不刷新；将来网关把 `zh.zhuzhu.website` 指过来即可拆成子域（见 deploy/nginx.conf 注释）。
+
+## 常用命令
+
+```bash
+npm install          # 首次
+npm run dev          # 开发 http://localhost:8788（热更新）
+npm run build        # 构建到 dist/
+npm run preview      # 本地预览构建产物
+npm test             # vitest 冒烟测试（18 项，只锁结构与键，不锁句子）
+```
+
+## 改内容：只动 src/data/
+
+| 文件 | 管什么 |
+|---|---|
+| `site.js` | **邮箱、GitHub/X/Discord/B站链接**（TODO 占位在这里替换）、base URL、页脚法务链接 `footerLinks`（著作专利/数据隐私/报告 BUG/备案号；`zhOnly: true` 的只在中文站出现，备案号本身是 `text` 字段里的数据不是文案） |
+| `i18n/zh.js` | 中文界面文案（一种语言一个文件，**不要把中英写在一起**） |
+| `i18n/en.js` | 英文界面文案（键名与 `zh.js` 一一对应；缺失回退中文再回退键名） |
+| `i18n/index.js` | 只做聚合 + 开发环境键名对齐告警，一般不用改 |
+| `projects.js` | 作品：增删项目、改介绍。`date: 'YYYY-MM'` 决定**首页时间线**的节点与顺序（旧→新，取自 GitHub 建仓时间，按实际上线日可自行改）；`featured: true` 让节点变黄、标题挂"精选" |
+| `nav.js` | 导航"产品线"大菜单 + 页脚产品列的矩阵定义 |
+
+## 目录结构
+
+```
+index.html                 Vite 入口壳（含默认英文 SEO 标签）
+src/
+  main.jsx / App.jsx       路由与语言上下文（/zh 前缀 → 中文）
+  index.css                Tailwind v4 @theme 设计令牌 + 贴纸组件类 + 关键帧
+  data/                    ↑ 内容文件（ES Module）；i18n/ 下 zh.js 与 en.js 分开
+  components/              Header(大菜单/站点切换) Showcase(旗舰位·工作室橱窗) Phone(通用手机外壳·竖放右倾) Timeline(首页时间线：左标题·中年月节点·右介绍) Footer WorkCard Cat Reveal Sprite icons
+    covers/                只放各产品的"屏幕概念图"(HearAiCover…)，一律塞进 ../Phone 的外壳，换产品不动外壳
+  pages/                   Home(海报 + 产品时间线) Works About NotFound
+  hooks/                   useLang(路径→语言) useRouteMeta(title/desc/canonical/hreflang 随路由更新)
+  lib/                     i18n t()/pick() · meow.js 猫咪彩蛋
+public/                    logo.* favicon apple-touch robots.txt sitemap.xml（原样拷贝进 dist）
+deploy/nginx.conf          生产配置（SPA try_files + 缓存策略）
+legacy/                    旧零依赖静态站完整存档（不再维护）
+```
+
+## 素材分工
+
+- `logo.svg` = 站内吉祥物（导航条 logo、关于页、404，可点击出"喵~"）；**首页大海报已不用它**，改成 `<Phone>` + `covers/` 的屏幕概念图
+- 概念图是插画不是界面：`Phone.jsx` 自带 `role="img"` + `aria-label`（键 `hero.phoneAlt`）和 `data-phone`（测试钩子），cover 内部只用 div/span，**不放 `a`/`button`**；屏里的字走词典（HearAI 用 `hero.screen.*`），中英各说各话
+- `Phone` 的倾斜靠自身 `style.transform: rotate(tilt)`；要加浮动动画就套一层 wrapper 只做 `translateY`（见 Home 的 `.hero-phone-float`），**两者不能写在同一层**
+- `logo.jpg` = 页首 logo、og:image 分享图
+- `logo.png`(1600 透明底) → `favicon.png`(64) / `apple-touch-icon.png`(180)，换图后重新 LANCZOS 缩放生成
+
+## 发布
+
+```bash
+npm run build
+rsync -av --delete dist/ user@ecs:/var/www/zhuzhu-studio/dist/
+# 或 git 仓库 + 服务器上 npm ci && npm run build
+```
+`index.html` no-cache、`/assets/*` 带 hash immutable——发版即生效，无需手动版本号。
+
+## 设计约定（给未来的 AI 维护者）
+
+- 文案：`t(lang, key)`；动态双语字段 `{zh, en}` + `pick(lang, obj)`；zh/en 键树必须对齐，但**分文件存放**（`i18n/zh.js`、`i18n/en.js`），新增键两边一起加，dev 下漏翻会在控制台点名
+- 导航条保持"薄薄一层"：条高 `min-h-[42px]`；交互盒子统一 30px 高（文字链接 `linkCls`、图标按钮 `.nav-bar .icon-btn`；抽屉里仍是 38px 触屏尺寸），条内图标 svg 的可见高度走 `var(--nav-mark)`（20px）；**品牌 logo 是例外**：`var(--nav-logo)`（24px）+ `var(--nav-logo-lift)`（-2px 上移，原图重心偏下，不抬就看着偏低）。三个值都在 `index.css` 顶部的 `:root`，调持平只改这里。文字链接字号 `.85rem`、品牌字 `.95rem`；**触发器里不放箭头字符**（▾ 已去掉，盒子是正方形，不会再被挤成圆点）。**条底部不要加黑线/阴影**，靠 brand 黄底与 paper 纸色的色差区分
+- **测试里不许写死文案**：`App.test.jsx` 只断言结构（区块 id、`role`、数量）与"键是否命中词典"（`copy(lang,key)` 拿期望值，缺键就抛错）。改句子、改措辞都不该让 `npm test` 变红
+- 导航浮层（产品线大菜单 + 站点切换下拉）**hover 就展开，不用点**：收起走 `openMega / holdMega / dropMega`（离开触发器有 140ms 宽限期，手挪进面板会取消），另有 Esc 与"点到导航条外"兜底，触屏没有 hover 时靠点按钮展开
+- 浮层进出的动画全在 CSS：`.mega-panel, .lang-panel` 默认收起，切 `.is-open` 就双向过渡（`visibility` 带延迟，收起过程才看得见）。**不要在 effect 里给浮层写行内 opacity/transform/visibility**——行内样式盖过类，浮层会再也收不起来；JS 只负责给 `.mega-item` 做错峰入场
+- 大菜单面板是 **flex 自适应**（每条产品线 `flex-1 basis-[170px]`、旗舰位 `flex-[1.15] basis-[220px]`），列数跟着 `nav.js` 实际条数走，别改回写死的 `grid-cols-[repeat(N,1fr)_1.15fr]`——nav 一改条数就会空出一栏、旗舰位不贴右缘。`Header.jsx` 里的 `lines` 已经过滤掉"所有 slug 都解析不到项目"的产品线（连标题都不渲染），并把 `nav.js` 的 slug 与 `projects.js` 做**忽略大小写**匹配
+- **旗舰位 = `Showcase.jsx` 工作室橱窗**（不再显示单个产品，所以 `mega.badge`/`mega.cta` 已删）：一只玻璃陈列柜 —— 铭牌（小标题 + `n/N` 页码）/ 橱窗（一件展品：emoji + 项目名 + `desc` 描述两行截断；**高度由内容撑**，展品留在正常流里而不是 absolute）/ 隔板。**一页一件**，每 2.8s 自动翻页（`Showcase.jsx` 的 `TICK`），翻页动画是 `.showcase-page` 从右侧推进。展品就是 `projects.js`，加产品自动多一页；除小标题 `showcase.window` 外不占词典。`prefers-reduced-motion` 下不自动翻页、停在第一件
+- 语言只由路径前缀 `/zh` 决定，**没有运行时切换器**；站点切换菜单链接用 `pathFor(lang, path)`
+- **全站文字不可选中**：`index.css` 的 `body { user-select: none }`（`user-select` 会继承，组件里不用再加 `select-none`）。要让人复制的字（版权行、邮箱、备案号）加 `.selectable` 开口子
+- 浮层热区：trigger 与浮层之间**不能留不属于任何元素的缝**——绝对定位的子元素不算父元素热区，鼠标穿过缝会触发父级 `mouseleave`。语言菜单的做法是外壳 `top-full` + `pt-2`（透明衬垫补上视觉间距），再加 160ms 收起宽限期；hover 已展开时点击只保留"展开"语义，别 toggle
+- 颜色只用 `@theme` 令牌（brand/ink/paper/pinky…），黄底文字用 `text-ink`
+- 动效必须尊重 `prefers-reduced-motion`（CSS 总开关 + `reducedMotion()`）
+- Motion 已本地打包（npm 依赖），**不再有任何运行时 CDN 引用**
+- 改完跑 `npm test` + `npm run build` 双绿再交付

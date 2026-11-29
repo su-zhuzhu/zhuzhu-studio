@@ -1,0 +1,44 @@
+### 构建产物（npm run build 的输出，发版靠 rsync 传 dist，不进仓库）
+dist/
+dist-ssr/
+*.local
+
+### 依赖
+node_modules/
+
+### 日志
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+### 本地环境变量（真邮箱、token 之类不要提交）
+.env
+.env.*
+!.env.example
+
+### 测试 / 缓存
+coverage/
+.vite/
+node_modules/.vite/
+*.tsbuildinfo
+
+### 编辑器与系统垃圾
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
+
+### Claude Code 本机设置（团队共享的 CLAUDE.md、.claude/commands 仍然提交）
+.claude/settings.local.json
+
+### 运行时杂物
+*.pid
+*.seed
+*.pid.lock
