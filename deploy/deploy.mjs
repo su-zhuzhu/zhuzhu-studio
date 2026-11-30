@@ -5,7 +5,6 @@
  *   npm run deploy                    # vite build + 上传
  *   npm run deploy -- --dry           # 只打印要执行的命令，不碰 bucket
  *   npm run deploy -- --prune         # 顺手删掉远端 assets/ 里本地已经没有的旧 hash 产物
- *   npm run deploy -- --no-website    # 跳过静态网站设置检查
  *
  * 凭证不在这里：ossutil 自己 config 过了就直接用，本文件只关心"传哪儿、怎么设缓存"。
  * deploy/config.json 可以改 bucket 名 / ossutil 路径，它不进 git（见 .gitignore）。
@@ -147,47 +146,6 @@ if (has("--prune")) {
       console.log(`  ${k}`);
       if (!has("--dry") && oss(["rm", k, "--force"]).code !== 0) console.warn(`\x1b[33m! 删不掉 ${k}\x1b[0m`);
     }
-  }
-}
-
-/* ---------- 静态网站设置：只读校验（SPA 必须有 404 回落，否则 /about 直连报 NoSuchKey）---------- */
-if (!has("--no-website")) {
-  const WEBSITE_XML =
-    "<WebsiteConfiguration>" +
-    "<IndexDocument><Suffix>index.html</Suffix><SupportSubDir>false</SupportSubDir><Type>0</Type></IndexDocument>" +
-    "<ErrorDocument><Key>index.html</Key><HttpStatus>200</HttpStatus></ErrorDocument>" +
-    "</WebsiteConfiguration>";
-
-  if (has("--fix-website")) {
-    console.log(`\n\x1b[1m▶ 写入静态网站设置（首页 index.html / 404 回落 index.html，返回码 200）\x1b[0m`);
-    const w = oss(["api", "put-bucket-website", "--bucket", cfg.bucket, "--website-configuration", WEBSITE_XML]);
-    if (w.code !== 0) die(`put-bucket-website 失败（退出码 ${w.code}）`);
-  }
-
-  const r = oss(["api", "get-bucket-website", "--bucket", cfg.bucket], { capture: true });
-  const grab = (re) => (String(r.out).match(re) || [])[1] || "";
-  const errorKey = grab(/<ErrorDocument>[\s\S]*?<Key>\s*([^<\s]+)\s*<\/Key>/i);
-  const status = grab(/<ErrorDocument>[\s\S]*?<HttpStatus>\s*(\d+)\s*<\/HttpStatus>/i) || "404";
-
-  if (r.code !== 0) {
-    console.warn(
-      `\n\x1b[33m!\x1b[0m 读不到静态网站设置（退出码 ${r.code}）。控制台「数据管理 → 静态页面」里确认：` +
-        `默认首页 index.html、404 页面 index.html`
-    );
-  } else if (errorKey !== "index.html") {
-    console.log(
-      `\n\x1b[31m✗\x1b[0m 404 回落页是 "${errorKey}"，不是 index.html —— /about /byc 这类前端路由直接访问会报 NoSuchKey。\n` +
-        `   修：npm run deploy -- --fix-website`
-    );
-  } else if (status !== "200") {
-    // 回落页对了但返回码仍是 404：浏览器能渲染，爬虫却会把这些 URL 判成 404（sitemap 里那四条白列）
-    console.log(
-      `\n\x1b[33m!\x1b[0m 404 回落页对了，但返回码是 ${status}：用户看着正常，` +
-        `搜索引擎会把 /about /byc /hearai 记成 404 页面。\n` +
-        `   修：npm run deploy -- --fix-website   （改成回落 index.html 且返回 200）`
-    );
-  } else {
-    console.log("\n\x1b[32m✓\x1b[0m 静态网站设置正确：回落 index.html 且返回码 200");
   }
 }
 

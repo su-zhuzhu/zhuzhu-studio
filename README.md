@@ -63,7 +63,7 @@ npm run deploy -- --prune      # 顺手删掉远端 assets/ 里本地已经没�
 ```
 - 上传直接驱动本机 ossutil（路径与 bucket 在 `deploy/config.json`，首次从 `config.example.json` 拷一份；这文件已 gitignore）。**AK/SK 不在仓库里**，复用 ossutil 自己 `config` 过的凭证
 - 分两趟同步：`assets/*` 一年 immutable（文件名带 hash），其余（`index.html` / `logo.*` / `robots.txt` / `sitemap.xml`）`no-cache`——发版即生效，绑了 CDN 记得单独刷 `/index.html`
-- 结尾读一次 bucket 静态网站设置做校验，两种坑都会点名：① 404 回落页不是 `index.html` → `/about` 直接访问报 NoSuchKey；② 回落页对了但 **返回码仍是 404** → 用户看着正常，爬虫却把这些 URL 记成 404。`npm run deploy -- --fix-website` 一条命令改成「回落 index.html + 返回 200」；不想校验加 `--no-website`
+- 脚本只管传文件，不动 bucket 的任何设置（静态网站/权限/生命周期都在你自己手里）
 - 没用 `sync --delete`：它和 `--exclude` 同时用会把整个 `assets/` 当多余删掉。`--prune` 是自己比文件名后逐个 `rm`，只动 `assets/` 下的旧产物
 - 语言偏好存在浏览器（cookie + localStorage）里，服务端不用配任何东西；老的 `/zh/*`、`/zh-hant/*` 由前端同路径剥前缀重定向（`src/App.jsx`），所以子目录不用留任何东西
 
