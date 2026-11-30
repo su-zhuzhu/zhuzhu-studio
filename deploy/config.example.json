@@ -1,0 +1,27 @@
+{
+  "//": "拷一份同目录的 config.json（已 gitignore，不进仓库）。AK/SK 不放这里 —— ossutil 自己 config 过了就直接复用。",
+
+  "//ossutil": "ossutil 可执行文件路径",
+  "ossutil": "C:/bin/ossutil.exe",
+
+  "//bucket": "目标 bucket 名，不带 oss:// 前缀",
+  "bucket": "zhuzhu-studio",
+
+  "//region": "只用来拼最后打印的站点地址，上传本身由 ossutil 的配置决定",
+  "region": "oss-cn-shanghai",
+
+  "//site": "绑定的访问域名；留空就显示 OSS 默认域名",
+  "site": "https://zhuzhu.website/",
+
+  "//prefix": "只想传到 bucket 子目录时填，例：site ；留空是传到根",
+  "prefix": "",
+
+  "//dist": "构建产物目录",
+  "dist": "dist",
+
+  "//cacheControl": "和原来 nginx 一致：assets 带 hash 永久缓存，入口与 SEO 文件不缓存",
+  "cacheControl": {
+    "assets": "public, max-age=31536000, immutable",
+    "root": "no-cache"
+  }
+}

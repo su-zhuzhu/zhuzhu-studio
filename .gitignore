@@ -42,3 +42,6 @@ Thumbs.db
 *.pid
 *.seed
 *.pid.lock
+
+### 部署凭证（AK/SK 只留在本机，绝不进仓库）
+deploy/config.json

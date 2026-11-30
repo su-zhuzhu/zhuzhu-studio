@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { animate, stagger } from "motion";
-import { useLang, LANGS, stripLang, pathFor } from "../hooks/useLang";
+import { useLang, useSetLang, LANGS, htmlLang } from "../hooks/useLang";
 import { t, pick, reducedMotion } from "../lib/i18n";
 import NAV from "../data/nav";
 import PROJECTS from "../data/projects";
@@ -17,7 +17,7 @@ import Showcase from "./Showcase";
 function ProjLink({ lang, p, className, children }) {
   if (p.page)
     return (
-      <Link to={pathFor(lang, p.page)} className={className}>
+      <Link to={p.page} className={className}>
         {children}
       </Link>
     );
@@ -40,6 +40,7 @@ const bySlug = (slug) => {
 
 export default function Header() {
   const lang = useLang();
+  const setLang = useSetLang();
   const loc = useLocation();
   const [drawer, setDrawer] = useState(false);
   const [mega, setMega] = useState(false);
@@ -111,7 +112,6 @@ export default function Header() {
     };
   }, []);
 
-  const clean = stripLang(loc.pathname); // 语言前缀由 LANGS 决定，不要写死 /zh
   /* 与条内图标按钮同高（30px），按钮和链接都用 inline-flex，避免一个是行盒一个是块盒导致的错位 */
   const linkCls =
     "inline-flex h-[30px] items-center gap-1 rounded-full border-2 border-transparent px-3 text-[.85rem] font-semibold leading-none hover:bg-[var(--shell-hover)] hover:border-[var(--shell-hover-border)] hover:no-underline";
@@ -185,7 +185,7 @@ export default function Header() {
     </span>
   );
 
-  /* 站点切换：hover 展开 + 一点宽限期。
+  /* 语言切换：hover 展开 + 一点宽限期。
      菜单外壳用 top-full + pt-2 把 trigger 和可见卡片之间的那道缝"垫平"——
      绝对定位的子元素不算父元素的热区，中间只要有一段谁都不属于的空隙，鼠标一挪进去就触发
      外层 span 的 mouseleave，菜单立刻收回（这就是之前点不到的原因）。
@@ -224,23 +224,30 @@ export default function Header() {
       >
         <div
           role="menu"
-          aria-label="Sites"
+          aria-label="Languages"
           className="min-w-[148px] rounded-[18px] border-[3px] border-[var(--shell-edge)] bg-[var(--shell-card)] p-1.5 text-[var(--shell-on-panel)] shadow-[var(--shell-pop)]"
         >
           {LANGS.map((l) => {
             const current = l.code === lang;
             return (
-              <Link
+              /* 语言不进 URL，所以这里不是链接而是按钮：点了就地换文案，
+                 同时写回 cookie/localStorage，下次（含换到别的子域）沿用这个选择 */
+              <button
                 key={l.code}
                 role="menuitem"
-                hrefLang={l.html}
-                to={pathFor(l.code, clean)}
+                lang={l.html}
                 aria-current={current || undefined}
-                className={`flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5 text-[.85rem] font-bold no-underline text-[var(--shell-on-panel)] ${current ? "bg-[var(--shell-active)] cursor-default" : "hover:bg-[var(--shell-soft)]"}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLang(l.code);
+                  clearTimeout(langTimer.current);
+                  setLangOpen(false);
+                }}
+                className={`flex w-full items-center justify-between gap-2 rounded-[10px] border-0 bg-transparent px-2.5 py-1.5 text-left text-[.85rem] font-bold text-[var(--shell-on-panel)] ${current ? "bg-[var(--shell-active)] cursor-default" : "hover:bg-[var(--shell-soft)]"}`}
               >
                 {l.label}
                 {current && <span aria-hidden="true">✓</span>}
-              </Link>
+              </button>
             );
           })}
         </div>
@@ -260,7 +267,7 @@ export default function Header() {
         aria-label="Main"
       >
         <Link
-          to={pathFor(lang, "/")}
+          to="/"
           className="flex items-center gap-2 text-[.95rem] leading-none font-extrabold no-underline hover:no-underline"
         >
           <img
@@ -293,7 +300,7 @@ export default function Header() {
           >
             <span>{t(lang, "nav.products")}</span>
           </button>
-          <Link to={pathFor(lang, "/about")} className={linkCls}>
+          <Link to="/about" className={linkCls}>
             {t(lang, "nav.contact")}
           </Link>
           <span className="mx-2" />
@@ -342,7 +349,7 @@ export default function Header() {
           className="absolute left-0 right-0 top-full flex max-h-[calc(100dvh-42px-env(safe-area-inset-top))] flex-col gap-2.5 overflow-y-auto overscroll-contain border-b-[3px] border-[var(--shell-edge)] bg-[var(--shell-bg)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:hidden"
         >
           <Link
-            to={pathFor(lang, "/about")}
+            to="/about"
             className="rounded-full border-2 border-[var(--shell-edge)] bg-[var(--shell-card)] py-2 text-center font-semibold text-[var(--shell-on-panel)] no-underline"
           >
             {t(lang, "nav.contact")}

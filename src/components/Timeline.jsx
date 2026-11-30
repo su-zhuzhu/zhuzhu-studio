@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useLang, pathFor } from "../hooks/useLang";
+import { useLang } from "../hooks/useLang";
 import { t, pick } from "../lib/i18n";
 import PROJECTS from "../data/projects";
 import Reveal from "./Reveal";
@@ -77,7 +77,7 @@ export default function Timeline() {
               {p.page ? (
                 <Link
                   data-goto
-                  to={pathFor(lang, p.page)}
+                  to={p.page}
                   className="font-mono text-[.78rem] font-bold underline underline-offset-4 decoration-2 hover:no-underline"
                 >
                   Goto ↗

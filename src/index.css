@@ -29,6 +29,9 @@
 :root {
   /* 导航条高度：需要「撑满一屏」的页面（404）按它做减法 */
   --nav-bar: 42px;
+  /* 导航条相邻带：紧贴导航条往下的这一段只能是纯色，不放任何装饰（爪印、网格都算）。
+     Byc 页的网格 mask 用的同一个数字，改这里记得一起看 pages/Byc.jsx 的 GRID。 */
+  --hero-band: 120px;
   --nav-mark: 20px;
   --nav-logo: 24px;
   --nav-logo-lift: -3px;

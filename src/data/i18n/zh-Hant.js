@@ -27,7 +27,7 @@ export default {
   },
   nav: {
     contact: '聯繫我們', products: '產品線',
-    skip: '跳至主要內容', lang: '切換網站', menu: '選單'
+    lang: '切換語言', menu: '選單'
   },
   /* 旗艦位櫥窗：內容全是 projects.js 的專案名 + tagline，這裡只留一個小標題 */
   showcase: {

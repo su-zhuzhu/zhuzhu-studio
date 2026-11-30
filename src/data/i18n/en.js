@@ -27,7 +27,7 @@ export default {
   },
   nav: {
     contact: 'Contact us', products: 'Products',
-    skip: 'Skip to main content', lang: 'Switch site', menu: 'Menu'
+    lang: 'Switch language', menu: 'Menu'
   },
   /* Flagship showcase board: its content comes from projects.js, only the caption lives here */
   showcase: {

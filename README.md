@@ -2,7 +2,9 @@
 
 **本站代码与全部文案由 AI（Claude）编写维护**——你不需要手写代码，改内容只动 `src/data/` 下的内容文件。
 
-**三语路由分站点**：`/` 英文站（默认）、`/zh/*` 简体中文站、`/zh-hant/*` 繁體中文站（繁中不只港澳台，大陆也有人用，所以按文字体系命名而不是 `/tw`）。同一 SPA，导航栏切页常驻不刷新；将来网关把 `zh.` / `hant.` 子域指过来即可拆成子域（见 `deploy/nginx.conf` 注释）。
+**三语同一 URL**：语言不再进域名也不进路径（没有 `/zh/`、`/zh-hant/` 了）。首屏按 `navigator.languages` 判定——`zh-CN`/`zh` → 简体，`zh-TW`/`zh-HK`/`zh-MO`/`zh-Hant` → 繁中（按文字体系而不是地区），其余与判不出的一律默认英文；导航条 globe 菜单里手动切换后写进 cookie（`Domain=.zhuzhu.website`，三个子域共用）+ localStorage 兜底，下次沿用。换语言只改 React 状态，不跳转、导航条不重挂。
+
+**一份 dist、一个域名**：只有 `zhuzhu.website` 部署本仓库的产物（`byc.` / `hearai.` 子域归各自的应用本体，不放这份 SPA）。`/` 首页、`/about`、`/hearai`、`/byc` 都是同一 SPA 的站内路由，切页不刷新。
 
 ## 常用命令
 
@@ -11,14 +13,14 @@ npm install          # 首次
 npm run dev          # 开发 http://localhost:8788（热更新）
 npm run build        # 构建到 dist/
 npm run preview      # 本地预览构建产物
-npm test             # vitest 冒烟测试（29 项，只锁结构与键，不锁句子）
+npm test             # vitest 冒烟测试（34 项，只锁结构与键，不锁句子）
 ```
 
 ## 改内容：只动 src/data/
 
 | 文件 | 管什么 |
 |---|---|
-| `site.js` | **邮箱、GitHub/X/Discord/B站链接**（TODO 占位在这里替换）、base URL、页脚法务链接 `footerLinks`（著作专利/数据隐私/报告 BUG/备案号；`zhOnly: true` 的只在中文站出现，备案号本身是 `text` 字段里的数据不是文案） |
+| `site.js` | **邮箱、GitHub/X/Discord/B站链接**（TODO 占位在这里替换）、base URL、`bycPlay`（BYC 手机页游地址）、`cookieDomain`/`cookieKey`（语言偏好存哪儿）、页脚法务链接 `footerLinks`（著作专利/数据隐私/报告 BUG/备案号；`zhOnly: true` 的只在中文站出现，备案号本身是 `text` 字段里的数据不是文案） |
 | `i18n/zh.js` | 简体中文界面文案 —— **基准文件**，一种语言一个文件，不要把多种语言写在一起 |
 | `i18n/zh-Hant.js` | 繁體中文（以 zh.js 为基准翻译；键与顺序必须一致，缺键运行时回退简体并在 dev 控制台点名） |
 | `i18n/en.js` | 英文（同样以 zh.js 为基准） |
@@ -31,16 +33,16 @@ npm test             # vitest 冒烟测试（29 项，只锁结构与键，不�
 ```
 index.html                 Vite 入口壳（含默认英文 SEO 标签）
 src/
-  main.jsx / App.jsx       路由（LANGS × PAGES 自动展开）与语言上下文
+  main.jsx / App.jsx       路由（一张 PAGES 表，语言不进 URL）与语言上下文（detectLang + storeLang）
   index.css                Tailwind v4 @theme 设计令牌 + 贴纸组件类 + 关键帧
   data/                    ↑ 内容文件（ES Module）；i18n/ 下 zh / zh-Hant / en 三个文件
-  components/              Header(大菜单/站点切换) Showcase(旗舰位·工作室橱窗) Phone(通用手机外壳·竖放右倾) Timeline(首页时间线：左标题·中年月节点·右介绍) Footer Cat Reveal Sprite icons
+  components/              Header(大菜单/语言切换·按钮) Showcase(旗舰位·工作室橱窗) Phone(通用手机外壳·竖放右倾) Timeline(首页时间线：左标题·中年月节点·右介绍) Footer Cat Reveal Sprite icons
     covers/                只放各产品的"屏幕概念图"(HearAiCover…)，一律塞进 ../Phone 的外壳，换产品不动外壳
   pages/                   Home(海报+时间线) HearAi(HearAI·橙主题) Byc(Buy Your Country·蓝黑主题) About NotFound（Works 作品页已废除）
-  hooks/                   useLang(路径→语言) useRouteMeta(title/desc/canonical/hreflang 随路由更新)
+  hooks/                   useLang(浏览器语言/cookie 判定 + 记忆) useRouteMeta(title/desc/canonical 随路由更新，不再写 hreflang)
   lib/                     i18n t()/pick() · meow.js 猫咪彩蛋
 public/                    logo.* favicon apple-touch robots.txt sitemap.xml（原样拷贝进 dist）
-deploy/nginx.conf          生产配置（SPA try_files + 缓存策略）
+deploy/                    deploy.mjs（调本机 ossutil 一键传 OSS）· config.example.json（拷成 config.json，已 gitignore）
 legacy/                    旧零依赖静态站完整存档（不再维护）
 ```
 
@@ -55,11 +57,15 @@ legacy/                    旧零依赖静态站完整存档（不再维护）
 ## 发布
 
 ```bash
-npm run build
-rsync -av --delete dist/ user@ecs:/var/www/zhuzhu-studio/dist/
-# 或 git 仓库 + 服务器上 npm ci && npm run build
+npm run deploy                 # vite build + 上传，一条命令
+npm run deploy -- --dry        # 先看要执行什么，不碰 bucket
+npm run deploy -- --prune      # 顺手删掉远端 assets/ 里本地已经没有的旧 hash 产物
 ```
-`index.html` no-cache、`/assets/*` 带 hash immutable——发版即生效，无需手动版本号。
+- 上传直接驱动本机 ossutil（路径与 bucket 在 `deploy/config.json`，首次从 `config.example.json` 拷一份；这文件已 gitignore）。**AK/SK 不在仓库里**，复用 ossutil 自己 `config` 过的凭证
+- 分两趟同步：`assets/*` 一年 immutable（文件名带 hash），其余（`index.html` / `logo.*` / `robots.txt` / `sitemap.xml`）`no-cache`——发版即生效，绑了 CDN 记得单独刷 `/index.html`
+- 结尾读一次 bucket 静态网站设置做校验，两种坑都会点名：① 404 回落页不是 `index.html` → `/about` 直接访问报 NoSuchKey；② 回落页对了但 **返回码仍是 404** → 用户看着正常，爬虫却把这些 URL 记成 404。`npm run deploy -- --fix-website` 一条命令改成「回落 index.html + 返回 200」；不想校验加 `--no-website`
+- 没用 `sync --delete`：它和 `--exclude` 同时用会把整个 `assets/` 当多余删掉。`--prune` 是自己比文件名后逐个 `rm`，只动 `assets/` 下的旧产物
+- 语言偏好存在浏览器（cookie + localStorage）里，服务端不用配任何东西；老的 `/zh/*`、`/zh-hant/*` 由前端同路径剥前缀重定向（`src/App.jsx`），所以子目录不用留任何东西
 
 ## 移动端约定
 

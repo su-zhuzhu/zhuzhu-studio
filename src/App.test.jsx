@@ -3,7 +3,13 @@ import { render, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import App from "./App";
 import { t, pick } from "./lib/i18n";
-import { LANGS } from "./hooks/useLang";
+import {
+  LANGS,
+  detectLang,
+  langFromNavigator,
+  readStoredLang,
+  storeLang,
+} from "./hooks/useLang";
 import DICT from "./data/i18n";
 import PROJECTS from "./data/projects";
 import NAV from "./data/nav";
@@ -25,6 +31,13 @@ const at = (path) =>
       <App />
     </MemoryRouter>,
   );
+
+/* 语言现在存在浏览器里：cookie 优先、localStorage 兜底。测试摆 localStorage 就够
+   （afterEach 会把两处都清掉，否则上一条用例的选择会串进来）。 */
+const remember = (code) => localStorage.setItem(SITE.storageKey, code);
+/* 假装浏览器语言：只换 navigator.languages，其余留给 jsdom */
+const browserLangs = (...list) =>
+  Object.defineProperty(navigator, "languages", { value: list, configurable: true });
 const q = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const main = () => document.querySelector("main");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -45,9 +58,7 @@ beforeAll(() => {
       '<meta property="og:title" content="">',
       '<meta property="og:description" content="">',
       '<link rel="canonical" href="">',
-      ...["en", "zh-CN", "zh-Hant", "x-default"].map(
-        (h) => `<link rel="alternate" hreflang="${h}" href="">`,
-      ),
+      '<meta property="og:url" content="">',
     ].join(""),
   );
 
@@ -62,7 +73,16 @@ beforeAll(() => {
   });
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.removeItem(SITE.storageKey);
+  document.cookie = `${SITE.cookieKey}=; Path=/; Max-Age=0`; // 主机名级 cookie，与 storeLang 的写法对应
+  try {
+    delete navigator.languages; // 收回 browserLangs 打的补丁
+  } catch {
+    /* jsdom 的内置值删不掉就算了，下面的 defineProperty 每次都会覆盖 */
+  }
+});
 
 describe("英文站（默认）", () => {
   it("/：hero 结构与两个 CTA，文案取自 en 词典", () => {
@@ -94,6 +114,16 @@ describe("英文站（默认）", () => {
     expect(document.querySelector('main img[src="/logo.svg"]')).toBe(null);
   });
 
+  it("大海报爪印：收在导航条相邻带以下，紧贴导航条那一段只有纯色", () => {
+    at("/");
+    const paws = q('main use[href="#zz-paw"]').map((u) => u.closest("svg"));
+    expect(paws.length).toBeGreaterThanOrEqual(3);
+    // 靠负 top 探出 section 上沿 = 被 overflow-hidden 裁在导航条下沿上，半个脚印压着一条边
+    paws.forEach((s) => expect(s.getAttribute("class")).not.toMatch(/(^|\s)-top-/));
+    // 整层装饰用 --hero-band 收顶，位置再怎么调也漏不进相邻带
+    expect(paws[0].parentElement.getAttribute("style")).toMatch(/mask-image/);
+  });
+
   it("首页时间线：节点按日期升序，Goto 三态（站内页 / 外链 / 置灰）", () => {
     at("/");
     const dates = q("main [data-tl-date]").map((e) => e.getAttribute("data-tl-date"));
@@ -110,9 +140,11 @@ describe("英文站（默认）", () => {
     const hasRepo = PROJECTS.filter((x) => !x.page && x.repo && x.repo !== "#");
     const neither = PROJECTS.filter((x) => !x.page && (!x.repo || x.repo === "#"));
 
-    // 有站内详情页 → 指向站内路由
+    // 有详情页 → 指向详情页（同域名是站内路由，已拆独立域名的就是绝对地址）
     hasPage.forEach((x) =>
-      expect(!!document.querySelector(`main a[data-goto][href="${x.page}"]`)).toBe(true),
+      expect(!!document.querySelector(`main a[data-goto][href="${x.page}"]`)).toBe(
+        true,
+      ),
     );
     // 只有仓库 → 外链新标签
     expect(q("main a[data-goto][target]").length).toBe(hasRepo.length);
@@ -211,7 +243,23 @@ describe("英文站（默认）", () => {
     expect(panel.classList.contains("is-open")).toBe(false);
   });
 
-  it("站点切换：hover 展开、点击不会把它关掉、挪向菜单有宽限期", async () => {
+  it("语言切换：点了就地换文案并记住，URL 不动", () => {
+    at("/");
+    fireEvent.mouseEnter(document.querySelector('header [aria-haspopup="true"]'));
+    const items = q('header [role="menuitem"]');
+    // 语言不进 URL，所以菜单项是按钮不是链接
+    expect(items.map((b) => b.tagName)).toEqual(LANGS.map(() => "BUTTON"));
+    fireEvent.click(items.find((b) => b.textContent.includes("繁體中文")));
+    expect(document.documentElement.lang).toBe("zh-Hant");
+    expect(document.getElementById("hero-title")?.textContent).toBe(
+      copy("zh-Hant", "hero.title"),
+    );
+    expect(readStoredLang()).toBe("zh-Hant"); // 选择已写回浏览器
+    expect(document.querySelector("header .lang-panel").classList.contains("is-open")).toBe(false);
+    expect(window.location.pathname).toBe("/"); // 没有发生任何跳转
+  });
+
+  it("语言菜单：hover 展开、点击不会把它关掉、挪向菜单有宽限期", async () => {
     at("/");
     const btn = document.querySelector('header [aria-haspopup="true"]');
     const span = btn.parentElement;
@@ -316,7 +364,7 @@ describe("英文站（默认）", () => {
     ).toContain("bg-[var(--shell-card)]");
   });
 
-  it("产品线：有本站详情页的项目指向站内，其它仍然开 GitHub", () => {
+  it("产品线：有详情页的项目指向详情页，其它仍然开 GitHub", () => {
     at("/");
     fireEvent.mouseEnter(
       document.querySelector('header [aria-controls="mega-panel"]'),
@@ -326,7 +374,9 @@ describe("英文站（默认）", () => {
     withPage.forEach((x) =>
       expect(!!document.querySelector(`#mega-panel ul a[href="${x.page}"]`)).toBe(true),
     );
-    const hearaiLink = document.querySelector('#mega-panel ul a[href="/hearai"]');
+    const hearaiLink = document.querySelector(
+      `#mega-panel ul a[href="${"/hearai"}"]`,
+    );
     expect(hearaiLink).toBeTruthy();
     expect(hearaiLink.getAttribute("target")).toBe(null); // 留在站内，不开新标签
     expect(
@@ -423,48 +473,47 @@ describe("英文站（默认）", () => {
   });
 });
 
-describe("中文站 /zh", () => {
-  it("/zh：html lang=zh-CN、canonical 带 /zh，hero 取自 zh 词典", () => {
-    at("/zh");
+describe("简体中文（浏览器语言 / 记住的选择）", () => {
+  it("浏览器语言是 zh-CN：首屏简体，canonical 里没有任何语言痕迹", () => {
+    browserLangs("zh-CN", "en-US");
+    at("/");
     expect(document.documentElement.lang).toBe("zh-CN");
     expect(document.getElementById("hero-title")?.textContent).toBe(
       copy("zh", "hero.title"),
     );
-    expect(
-      document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
-    ).toContain("/zh");
+    const href = document.querySelector('link[rel="canonical"]').getAttribute("href");
+    expect(href).toBe(`${SITE.base}/`);
+    expect(href).not.toMatch(/\/zh(-hant)?(\/|$)/); // 域名里的 zhuzhu 不算，只看路径段
   });
 
-  it("/zh 站内链接都带 /zh 前缀，语言菜单列出全部语言", () => {
-    at("/zh/about");
-    expect(document.querySelector('header a[href="/zh"]')).toBeTruthy();
-    expect(document.querySelector('header nav a[href="/zh/about"]')).toBeTruthy();
+  it("简体首屏：站内链接不再带语言前缀，语言菜单列出全部语言", () => {
+    remember("zh");
+    at("/about");
+    expect(document.querySelector('header a[href="/"]')).toBeTruthy();
+    expect(document.querySelector('header nav a[href="/about"]')).toBeTruthy();
     const items = q('header [role="menuitem"]');
-    expect(items.map((a) => a.getAttribute("href"))).toEqual([
-      "/about",
-      "/zh/about",
-      "/zh-hant/about",
-    ]);
-    expect(items.map((a) => a.getAttribute("hreflang"))).toEqual([
-      "en",
-      "zh-CN",
-      "zh-Hant",
-    ]);
+    expect(items.length).toBe(LANGS.length);
+    expect(items.map((b) => b.getAttribute("lang"))).toEqual(LANGS.map((l) => l.html));
+    expect(
+      items.find((b) => b.textContent.includes("简体中文")).getAttribute("aria-current"),
+    ).toBe("true");
   });
 
-  it("/zh/hearai：中文文案 + canonical 带 /zh", () => {
-    at("/zh/hearai");
+  it("zh + /hearai：中文文案，canonical 归 HearAI 自己的域名", () => {
+    remember("zh");
+    at("/hearai");
     expect(document.documentElement.lang).toBe("zh-CN");
     expect(document.getElementById("hearai-title")?.textContent).toBe(
       copy("zh", "hearai.title"),
     );
     expect(
       document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
-    ).toContain("/zh/hearai");
+    ).toBe(`${SITE.base}/hearai`);
   });
 
-  it("/zh/byc：中文文案 + canonical 带 /zh/byc", () => {
-    at("/zh/byc");
+  it("zh + /byc：中文文案 + 主题，canonical 归 BYC 自己的域名", () => {
+    remember("zh");
+    at("/byc");
     expect(document.documentElement.lang).toBe("zh-CN");
     expect(document.getElementById("byc-title")?.textContent).toBe(
       copy("zh", "byc.title"),
@@ -476,11 +525,22 @@ describe("中文站 /zh", () => {
     expect(main()?.textContent).toContain(copy("zh", "byc.boardValueTitle"));
     expect(
       document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
-    ).toContain("/zh/byc");
+    ).toBe(`${SITE.base}/byc`);
   });
 
-  it("/zh 页脚比英文站多一条备案号", () => {
-    at("/zh");
+  it("老的 /zh/byc 前缀同路径剥掉，不掉进 404", async () => {
+    at("/zh/byc");
+    await waitFor(() => expect(document.getElementById("byc-title")).toBeTruthy());
+  });
+
+  it("老的 /zh-hant 根路径同样并回首页", async () => {
+    at("/zh-hant");
+    await waitFor(() => expect(document.getElementById("hero-title")).toBeTruthy());
+  });
+
+  it("简中页脚比英文站多一条备案号", () => {
+    remember("zh");
+    at("/");
     const f = document.getElementById("contact");
     const icp = SITE.footerLinks.find((l) => l.key === "icp");
     expect(q("a", f).length).toBe(SITE.footerLinks.length); // 中文站连备案号一起出现
@@ -491,9 +551,10 @@ describe("中文站 /zh", () => {
   });
 });
 
-describe("繁體站 /zh-hant", () => {
-  it("/zh-hant：html lang=zh-Hant，文案取自繁中词典", () => {
-    at("/zh-hant");
+describe("繁體中文（浏览器语言 / 记住的选择）", () => {
+  it("zh-TW 首屏：html lang=zh-Hant，文案取自繁中词典，没有 hreflang", () => {
+    browserLangs("zh-TW", "zh-Hant");
+    at("/");
     expect(document.documentElement.lang).toBe("zh-Hant");
     expect(document.getElementById("hero-title")?.textContent).toBe(
       copy("zh-Hant", "hero.title"),
@@ -501,22 +562,15 @@ describe("繁體站 /zh-hant", () => {
     expect(main()?.textContent).not.toMatch(/byc\.[a-z]/);
     expect(
       document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
-    ).toContain("/zh-hant");
-    // hreflang 三语齐全，且都指向同一个页面的不同前缀
-    const alt = q('link[rel="alternate"]').map((l) => [
-      l.getAttribute("hreflang"),
-      l.getAttribute("href"),
-    ]);
-    expect(alt).toEqual([
-      ["en", `${SITE.base}/`],
-      ["zh-CN", `${SITE.base}/zh`],
-      ["zh-Hant", `${SITE.base}/zh-hant`],
-      ["x-default", `${SITE.base}/`],
-    ]);
+    ).toBe(`${SITE.base}/`);
+    // 语言不再分 URL，hreflang 那一组必须消失
+    expect(q('link[rel="alternate"]').length).toBe(0);
+    expect(q('meta[property="og:url"]').length).toBe(1);
   });
 
-  it("/zh-hant：产品线名称读 zhHant 字段，备案号只出现在简中站", () => {
-    at("/zh-hant");
+  it("繁中首屏：产品线名称读 zhHant 字段，备案号只出现在简中", () => {
+    remember("zh-Hant");
+    at("/");
     fireEvent.mouseEnter(
       document.querySelector('header [aria-controls="mega-panel"]'),
     );
@@ -533,15 +587,51 @@ describe("繁體站 /zh-hant", () => {
     expect(q("#contact a").map((a) => a.textContent)).not.toContain(icp.text);
   });
 
-  it("/zh-hant/byc：应用页 + 主题一起生效", () => {
-    at("/zh-hant/byc");
+  it("zh-Hant + /byc：应用页 + 主题一起生效", () => {
+    remember("zh-Hant");
+    at("/byc");
     expect(document.querySelector(".theme-byc")).toBeTruthy();
     expect(document.getElementById("byc-title")?.textContent).toBe(
       copy("zh-Hant", "byc.title"),
     );
     expect(
       document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
-    ).toContain("/zh-hant/byc");
+    ).toBe(`${SITE.base}/byc`);
+  });
+});
+
+describe("语言判定与记忆（不渲染，纯函数）", () => {
+  it("浏览器语言 → 站点语言：zh 按文字体系分流，认不出的落到英文", () => {
+    expect(langFromNavigator(["en-US", "en"])).toBe("en");
+    expect(langFromNavigator(["zh-CN"])).toBe("zh");
+    expect(langFromNavigator(["zh"])).toBe("zh");
+    expect(langFromNavigator(["zh-TW", "zh-Hant-TW"])).toBe("zh-Hant");
+    expect(langFromNavigator(["zh-Hant", "zh-CN"])).toBe("zh-Hant");
+    expect(langFromNavigator(["zh_HK"])).toBe("zh-Hant"); // 下划线写法同样认
+    expect(langFromNavigator(["ja-JP", "en"])).toBe("en"); // 第一个认不出，顺延到下一个
+    expect(langFromNavigator(["fr-FR"])).toBe("en"); // 全程认不出 → 默认英文
+    expect(langFromNavigator([])).toBe("en");
+  });
+
+  it("判不出浏览器语言就默认英文", () => {
+    browserLangs();
+    expect(detectLang()).toBe("en");
+  });
+
+  it("记住的选择优先于浏览器语言，并写回 cookie + localStorage", () => {
+    browserLangs("en-US");
+    remember("zh-Hant");
+    expect(detectLang()).toBe("zh-Hant");
+    storeLang("zh");
+    expect(document.cookie).toMatch(/zz\.lang=zh/);
+    expect(localStorage.getItem(SITE.storageKey)).toBe("zh");
+    expect(detectLang()).toBe("zh");
+  });
+
+  it("词典里没有的语言代码不被采纳（cookie 被人手改也不炸）", () => {
+    localStorage.setItem(SITE.storageKey, "de");
+    expect(readStoredLang()).toBe(null);
+    expect(detectLang(["de-DE"])).toBe("en");
   });
 });
 

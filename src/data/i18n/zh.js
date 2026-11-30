@@ -27,7 +27,7 @@ export default {
   },
   nav: {
     contact: '联系我们', products: '产品线',
-    skip: '跳到主要内容', lang: '切换站点', menu: '菜单'
+    lang: '切换语言', menu: '菜单'
   },
   /* 旗舰位橱窗：内容全是 projects.js 的项目名 + tagline，这里只留一个小标题 */
   showcase: {
