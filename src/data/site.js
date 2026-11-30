@@ -11,11 +11,11 @@ export default {
      键名与 hooks/useLang 的 LANGS[].code 对应 */
   sites: {
     en: 'https://zhuzhu.website',
-    zh: 'https://zh.zhuzhu.website',      // TODO: 网关上的简中站域名
-    'zh-Hant': 'https://hant.zhuzhu.website' // TODO: 网关上的繁中站域名
+    zh: 'https://zh.zhuzhu.website',      // 网关上的简中站域名
+    'zh-Hant': 'https://zh-hant.zhuzhu.website' // 网关上的繁中站域名
   },
   email: 'mailto:muyu.zhouyu@gmail.com', // TODO: 替换为真实邮箱
-  bycPlay: 'https://byc.zhuzhu.website', // TODO: Buy Your Country 的手机页游地址（占位）
+  bycPlay: 'https://byc.zhuzhu.website', // Buy Your Country 的手机页游地址
   social: [
     { key: 'github', url: 'https://github.com/su-zhuzhu' },
     { key: 'x', url: 'https://x.com/TODO-zhuzhu' },
