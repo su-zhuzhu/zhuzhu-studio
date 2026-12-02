@@ -1,7 +1,3 @@
-/* zhuzhu studio — 中文文案（简体中文）
- * 英文文案在 ./en.js，两边键结构必须一致（缺键会在运行时告警并回退中文）。
- * 键顺序与 en.js 一一对应，方便对照查漏翻。
- */
 export default {
   meta: {
     index: {
@@ -26,12 +22,8 @@ export default {
     }
   },
   nav: {
-    contact: '联系我们', products: '产品线',
+    contact: '关于', products: '产品线',
     lang: '切换语言', menu: '菜单'
-  },
-  /* 旗舰位橱窗：内容全是 projects.js 的项目名 + tagline，这里只留一个小标题 */
-  showcase: {
-    window: '广告'
   },
   hero: {
     title: 'HearAI · 听',
@@ -75,7 +67,6 @@ export default {
     endTitle: '耳朵是练出来的，不是背出来的',
     endSub: '每一轮都是新句子、新音色 —— 你练的其实是「听」这件事本身。'
   },
-  /* Buy Your Country 产品页（pages/Byc.jsx）—— 只讲玩法 */
   byc: {
     title: 'Buy Your Country',
     lead: '一张世界地图，挑个便宜的小城开始插旗、收税、攒钱、扩张，将你的国旗铺满全世界 —— 别人也在盯着你名下那块地！',
@@ -137,7 +128,7 @@ export default {
   },
   social: {
     github: 'GitHub', x: 'X', discord: 'Discord',
-    bilibili: 'B 站'
+    bilibili: 'B 站', xiaohongshu: '小红书'
   },
   footer: {
     vision: '小步快跑 需求驱动 拥抱开源',

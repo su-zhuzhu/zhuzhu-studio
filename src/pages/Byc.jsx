@@ -3,14 +3,6 @@ import { t } from "../lib/i18n";
 import SITE from "../data/site";
 import Reveal from "../components/Reveal";
 
-/* Buy Your Country —— 蓝黑夜航图主题（.theme-byc，见 index.css），只讲玩法，不讲怎么开发。
- * 玩法细节都对着 byc-client / byc-server 的实际行为：城市有面积 / 人口 / 热度 / 报价，
- * 出价必须等于报价，税率 0–30，每小时按公式产税并要手动收取，改税率要等 6 小时，
- * 新买的城 10 分钟内抢不走，连成一片的同旗合并成一面旗，只有市级区域能画旗。
- * 句子在 i18n 的 byc.*；数值与公式是产品常量，改它们不用翻文案。 */
-
-/* 顶部 120px 完全留纯色，网格从 hero 中下部才淡入 ——
-   导航条的底色就是 --shell-bg = --byc-bg，所以栏和海报是连续一块，交界不会长出花纹。 */
 const GRID = {
   backgroundImage:
     "linear-gradient(var(--byc-line) 1px, transparent 1px), linear-gradient(90deg, var(--byc-line) 1px, transparent 1px)",
@@ -29,34 +21,26 @@ const RULES = [
   { k: "r4", value: "3" },
 ];
 
-/* 实时统计目前是演示数据，接上服务端结算后整体替换：
- *   STATS   三个大盘数字（城市总数 / 在线玩家 / 单笔最高交易额）
- *   FLAGS   名下城市最多的三个国家——同时给 emoji 和 code，
- *           因为 Windows 等平台不渲染地区指示符旗帜，只有 code 才看得见
- *   PLAYERS 名下城市最多的三位玩家
- */
 const STATS = [
   { k: "statCities", value: "12,486" },
   { k: "statPlayers", value: "328" },
   { k: "statDeal", value: "$86.4M" },
 ];
 const FLAGS = [
-  { code: "JP", emoji: "", cities: 1284 },
-  { code: "DE", emoji: "", cities: 1102 },
-  { code: "BR", emoji: "", cities: 967 },
+  { code: "JP", cities: 1284 },
+  { code: "DE", cities: 1102 },
+  { code: "BR", cities: 967 },
 ];
 const PLAYERS = [
   { name: "芝士团子", cities: 214 },
   { name: "芋泥波波", cities: 198 },
   { name: "小饼干", cities: 176 },
 ];
-/* 热度就是城市报价公式里那个 hot：抢的人越多越高，越高越贵 */
 const HOT = [
   { name: "东京", hot: 98 },
   { name: "首尔", hot: 94 },
   { name: "伦敦", hot: 91 },
 ];
-/* 最有价值 = 当前报价最高，报价由基础价值 / 热度 / 税率一起算出来 */
 const VALUE = [
   { name: "纽约", price: "$21.6M" },
   { name: "东京", price: "$18.9M" },
@@ -148,7 +132,6 @@ export default function Byc() {
             ))}
           </div>
 
-          {/* 两块榜单：城市最多的三面旗 / 三个人 */}
           <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <div data-byc-board="flags" className={`${surface} p-6`}>
               <p className={`m-0 ${label}`}>{t(lang, "byc.boardFlagTitle")}</p>
@@ -161,12 +144,6 @@ export default function Byc() {
                   >
                     <span className="w-3 font-mono text-[.78rem] tabular-nums text-[var(--byc-variant)]">
                       {i + 1}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="text-[1.35rem] leading-none"
-                    >
-                      {f.emoji}
                     </span>
                     <span className="font-mono text-[.82rem] tracking-[.14em] text-[var(--byc-fg)]">
                       {f.code}

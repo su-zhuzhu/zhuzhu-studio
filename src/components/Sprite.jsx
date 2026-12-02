@@ -1,4 +1,3 @@
-/* 爪印 sprite（同文档 <use>） */
 export default function Sprite() {
   return (
     <svg style={{ display: 'none' }} aria-hidden="true" focusable="false"><defs>

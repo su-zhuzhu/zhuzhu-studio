@@ -1,7 +1,3 @@
-/* zhuzhu studio — 繁體中文文案（台式用語）
- * 以 ./zh.js（簡體）為基準：鍵與順序必須一一对应，缺鍵會回退簡體並在 dev 控制台告警。
- * 不做機械繁簡轉換：軟體／螢幕／網路／線上／社群／指令／原始碼／回報 等採繁體區常用詞。
- */
 export default {
   meta: {
     index: {
@@ -26,12 +22,8 @@ export default {
     }
   },
   nav: {
-    contact: '聯繫我們', products: '產品線',
+    contact: '關於', products: '產品線',
     lang: '切換語言', menu: '選單'
-  },
-  /* 旗艦位櫥窗：內容全是 projects.js 的專案名 + tagline，這裡只留一個小標題 */
-  showcase: {
-    window: '廣告'
   },
   hero: {
     title: 'HearAI · 聽',
@@ -75,7 +67,6 @@ export default {
     endTitle: '耳朵是練出來的，不是背出來的',
     endSub: '每一輪都是新句子、新音色 —— 你練的其實是「聽」這件事本身。'
   },
-  /* Buy Your Country 產品頁（pages/Byc.jsx）—— 只講玩法 */
   byc: {
     title: 'Buy Your Country',
     lead: '一張世界地圖，挑個便宜的小城開始插旗、收稅、存錢、擴張，把你的國旗鋪滿全世界 —— 別人也盯著你名下那塊地！',
@@ -137,7 +128,7 @@ export default {
   },
   social: {
     github: 'GitHub', x: 'X', discord: 'Discord',
-    bilibili: 'B 站'
+    bilibili: 'B 站', xiaohongshu: '小紅書'
   },
   footer: {
     vision: '小步快跑 需求驅動 擁抱開源',

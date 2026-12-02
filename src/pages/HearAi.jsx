@@ -4,11 +4,6 @@ import PROJECTS from "../data/projects";
 import SITE from "../data/site";
 import Reveal from "../components/Reveal";
 
-/* HearAI 产品页：沿用 hearai-website 自己的设计语言（M3 风格：橙色主色 + 灰底 +
- * 白色浮起卡 + 胶囊按钮），和工作室主站的贴纸风是两套。
- * 颜色全部走 .theme-hearai 的变量（index.css），换主题色只改那一块。
- * 文案取自 HearAI 官网的真实说法，产品事实（仓库地址 / 起始月份）读 projects.js。 */
-
 const HERO_BARS = [
   10, 22, 14, 30, 18, 40, 24, 34, 16, 28, 44, 20, 36, 12, 26, 38, 22, 32, 14,
   42, 18, 28, 12,
@@ -64,7 +59,6 @@ export default function HearAi() {
           </p>
         </div>
 
-        {/* 底部波形：给横幅一个自己的记忆点，也压住纯色的空 */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 flex h-[74px] items-end justify-center gap-[5px] px-4"

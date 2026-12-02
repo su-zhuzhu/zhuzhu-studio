@@ -1,8 +1,6 @@
 import { useLang } from '../../hooks/useLang';
 import { t } from '../../lib/i18n';
 
-/* HearAI 的模拟屏幕（海报概念图，不是真截图），塞进 ../Phone.jsx 的外壳里用。
- * 屏里的字全部走词典 hero.screen.*，中英站各自显示自己的语言，键缺失会被 dev 告警和测试抓出来。 */
 const BARS = [8, 15, 24, 12, 28, 19, 32, 16, 26, 10, 22, 30, 14, 9, 20, 27, 13];
 
 const Caption = ({ who, text, partial = false }) => (

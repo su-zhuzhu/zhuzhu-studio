@@ -1,7 +1,3 @@
-/* zhuzhu studio — English UI copy
- * Translated from ./zh.js — zh is the source of truth: same keys, same order.
- * A missing key falls back to zh at runtime (and warns in dev), so keep this file aligned.
- */
 export default {
   meta: {
     index: {
@@ -26,12 +22,8 @@ export default {
     }
   },
   nav: {
-    contact: 'Contact us', products: 'Products',
+    contact: 'Abount', products: 'Products',
     lang: 'Switch language', menu: 'Menu'
-  },
-  /* Flagship showcase board: its content comes from projects.js, only the caption lives here */
-  showcase: {
-    window: 'Promo'
   },
   hero: {
     title: 'HearAI · Listening',
@@ -75,7 +67,6 @@ export default {
     endTitle: 'Ears are trained, not memorised',
     endSub: 'Every round is a new sentence in a new voice — what you practise is listening itself.'
   },
-  /* Buy Your Country product page (pages/Byc.jsx) — gameplay only */
   byc: {
     title: 'Buy Your Country',
     lead: 'A world map where you pick a cheap little city, plant your flag, collect tax and keep buying until your flag covers the planet — while others eye what is already yours!',
@@ -137,7 +128,7 @@ export default {
   },
   social: {
     github: 'GitHub', x: 'X', discord: 'Discord',
-    bilibili: 'Bilibili'
+    bilibili: 'Bilibili', xiaohongshu: 'Xiaohongshu'
   },
   footer: {
     vision: 'Ship in small steps, stay needs-driven, embrace open source.',

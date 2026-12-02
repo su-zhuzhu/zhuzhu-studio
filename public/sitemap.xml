@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 语言不再分 URL（改成运行时按浏览器语言判定），所以 hreflang 那一组整块去掉，
-     每个页面只有一条记录。增删页面记得同步这里。 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://zhuzhu.website/</loc>

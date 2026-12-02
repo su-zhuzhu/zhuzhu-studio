@@ -4,7 +4,6 @@ import { t } from "../lib/i18n";
 
 export default function Footer() {
   const lang = useLang();
-  // 全站 select-none（海报不该被整段复制），但邮箱和备案号这类要被人抄走的字留个口子
   const linkCls =
     "selectable inline-flex min-h-[32px] items-center no-underline decoration-2 hover:underline";
   return (

@@ -20,53 +20,34 @@
   --shadow-soft: 0 10px 30px rgb(31 27 22 / 0.1);
 
   --radius-sticker: 28px;
-  --radius-sticker-md: 18px;
-  --radius-sticker-sm: 12px;
 }
 
-/* 导航条里的可见尺寸令牌：图标 glyph 一个值，品牌 logo 单独一个例外值。
-   logo 图形的重心偏下（画布留白不均），所以还要往上抬一点才和别的图标视觉持平 */
 :root {
-  /* 导航条高度：需要「撑满一屏」的页面（404）按它做减法 */
   --nav-bar: 42px;
-  /* 导航条相邻带：紧贴导航条往下的这一段只能是纯色，不放任何装饰（爪印、网格都算）。
-     Byc 页的网格 mask 用的同一个数字，改这里记得一起看 pages/Byc.jsx 的 GRID。 */
   --hero-band: 120px;
   --nav-mark: 20px;
   --nav-logo: 24px;
   --nav-logo-lift: -3px;
 
-  /* 外壳令牌：导航条、大菜单、抽屉、页脚、发丝线共用这一组。
-     默认就是主站的黄色主题；应用页有自己的主题色时（见 .theme-hearai）整块换掉，
-     于是同一个 Header/Footer 在首页是黄的、在 HearAI 页是橙的。 */
   --shell-bg: var(--color-brand);
   --shell-fg: var(--color-ink);
   --shell-edge: var(--color-ink);
   --shell-hover: #ffffff;
   --shell-hover-border: var(--color-ink);
   --shell-panel: var(--color-paper);
-  /* 卡片表面：深色主题下必须是深色，否则白底配 --shell-on-panel 的近白字会看不见 */
   --shell-card: #ffffff;
   --shell-soft: var(--color-brand-soft);
   --shell-active: var(--color-brand);
   --shell-hair: rgb(31 27 22 / 0.14);
-  /* 浅色表面（大菜单面板、白色卡片）上的文字/描边/硬阴影：
-     它们不能继承外壳前景色——橙色主题下外壳前景是白的，白底白字直接看不见 */
-  /* 画在主题底色上的线（品牌胶囊、汉堡描边）：默认仍是墨色；
-     橙色主题下用近黑会"看起来没换色"，所以这类线单独一条令牌 */
   --shell-on-bg: var(--color-ink);
   --shell-on-panel: var(--color-ink);
-  --shell-recess: var(--color-paper);
   --shell-pop: 6px 6px 0 var(--color-ink);
-  --shell-pop-sm: 4px 4px 0 var(--color-ink);
 }
 
 html {
   scroll-behavior: smooth;
-  /* iOS 横屏会把字号偷偷放大，这里锁住 */
   -webkit-text-size-adjust: 100%;
 }
-/* 移动端：去掉双击缩放造成的 ~300ms 延迟，以及 iOS 点击时的灰蓝高亮 */
 a,
 button,
 summary,
@@ -74,7 +55,6 @@ summary,
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-/* 贴住浏览器上下边缘时（viewport-fit=cover）用系统安全区收一收内容 */
 main,
 footer {
   padding-left: env(safe-area-inset-left);
@@ -87,9 +67,6 @@ body {
   color: var(--color-ink);
   line-height: 1.75;
   -webkit-font-smoothing: antialiased;
-  /* 全站是"海报"，不是给人整段复制的文档：文字一律不可选中。
-     user-select 会继承，所以组件里不用再加 select-none；
-     真要让人复制的那几行（邮箱、备案号…）加 .selectable 开口子 */
   user-select: none;
   -webkit-user-select: none;
 }
@@ -136,24 +113,6 @@ select,
     @apply bg-white text-ink;
   }
 
-  .chip {
-    @apply rounded-full border-[3px] border-ink bg-white px-5 py-2 font-extrabold;
-    box-shadow: var(--shadow-pop-sm);
-    transition:
-      transform 0.12s ease,
-      box-shadow 0.12s ease,
-      background 0.12s ease;
-  }
-  .chip:hover {
-    transform: translate(-1px, -1px);
-  }
-  .chip[aria-pressed="true"] {
-    @apply bg-brand;
-    transform: translate(-2px, -2px);
-    box-shadow: var(--shadow-pop);
-  }
-
-  /* 版块之间的分隔：1px 浅色发丝线，不再用 3px 黑边（黑边留给贴纸卡片本身） */
   .rule-soft {
     border-bottom: 1px solid var(--shell-hair);
   }
@@ -161,8 +120,6 @@ select,
     border-top: 1px solid var(--shell-hair);
   }
 
-  /* 浮层进出：大菜单与站点切换下拉共用一套（双向过渡；visibility 的延迟让它撑到动画结束，
-     收起过程才看得见）。JS 只给 .mega-item 做错峰，别往浮层写行内 opacity/transform/visibility */
   .mega-panel,
   .lang-panel {
     opacity: 0;
@@ -182,10 +139,12 @@ select,
     pointer-events: auto;
     transition-delay: 0s;
   }
+  /* 大菜单右侧留白：占位由伪元素承担，不占 DOM */
+  .mega-panel .container-zz::after {
+    content: "";
+    flex: 1.15 1 320px;
+  }
 
-  /* 首页产品时间线：竖线画在每个节点格子里，横位置随格子走（手机贴左栏、桌面居中栏）。
-     行间距会把线切断，所以每段向上下各多伸半个 gap，让相邻两段在间隙中点接上；
-     首尾两行各收一半，线正好起于第一个节点中心、止于最后一个节点中心 */
   .tl-list {
     --tl-gap: 32px;
     row-gap: var(--tl-gap);
@@ -197,7 +156,6 @@ select,
   }
   .tl-rail {
     position: absolute;
-    /* 再多伸 3px：两段真正接上的话只刚好"碰到"，圆角端头 + 像素取整会在接缝处留一条缝 */
     top: calc(var(--tl-gap) / -2 - 3px);
     bottom: calc(var(--tl-gap) / -2 - 3px);
     left: 50%;
@@ -218,23 +176,17 @@ select,
     box-shadow: var(--shadow-pop);
   }
 
-  .tag {
-    @apply inline-block rounded-full border-2 border-ink bg-white px-2.5 text-xs font-bold mr-1.5 mb-1.5;
-  }
-
   .icon-btn {
     @apply inline-flex items-center justify-center rounded-full border-2 border-transparent;
     width: 38px;
     height: 38px;
   }
-  /* hover 底色/描边也走外壳令牌，橙色主题下才不会是一片死黑描边 */
   .icon-btn:hover,
   .icon-btn[aria-expanded="true"] {
     @apply border-2;
     background: var(--shell-hover);
     border-color: var(--shell-hover-border);
   }
-  /* 抽屉是纯触屏场景：图标按钮抬到 44px 拇指区（导航条里仍是 30px） */
   #nav-drawer .icon-btn {
     width: 44px;
     height: 44px;
@@ -244,7 +196,6 @@ select,
     height: 22px;
   }
 
-  /* 导航条内的图标更紧凑，配合 42px 的薄条高（抽屉里的仍是 38px 触屏尺寸） */
   .nav-bar .icon-btn {
     width: 30px;
     height: 30px;
@@ -254,7 +205,6 @@ select,
     width: var(--nav-mark);
     height: var(--nav-mark);
   }
-  /* 品牌 logo 是例外：24px + 上移，靠 translateY 不占布局，居中关系不变 */
   .nav-bar .brand-mark {
     width: var(--nav-logo);
     height: var(--nav-logo);
@@ -262,14 +212,9 @@ select,
   }
 }
 
-/* ---------- 应用页主题 ----------
- * 每个应用页都有自己的主题色：变量集中在 .theme-<app> 这一块的自定义属性上，
- * 页面里所有颜色都写 var()，不散落 hex。新增应用页 = 在这里加一块。
- * 只声明变量 + 继承用的 color/background，不写具体布局，所以不会和 utility 打架。 */
+/* ---------- 应用页主题 ---------- */
 .theme-hearai {
-  /* 取自 hearai-website 的 Flutter ColorScheme */
   --ha-primary: #ff7a00;
-  --ha-primary-deep: #ff6a00;
   --ha-primary-soft: #ffb877;
   --ha-primary-container: #ffe5cc;
   --ha-on-primary-container: #4a2600;
@@ -283,7 +228,6 @@ select,
   --ha-elev: 0 12px 30px rgb(0 0 0 / 0.12);
   --ha-elev-hi: 0 26px 46px rgb(0 0 0 / 0.14);
   --ha-radius: 16px;
-  /* 外壳跟着一起变：导航条/大菜单/抽屉/页脚在 /hearai 上就是橙色的 */
   --shell-bg: var(--ha-primary);
   --shell-fg: #fff;
   --shell-edge: var(--ha-on-primary-container);
@@ -296,29 +240,22 @@ select,
   --shell-hair: rgb(0 0 0 / 0.12);
   --shell-on-panel: var(--ha-on-surface);
   --shell-on-bg: rgb(255 255 255 / 0.8);
-  --shell-recess: var(--ha-bg);
-  /* 硬阴影也换成主题色：橙色页面上投的是深棕影，不是死黑 */
   --shell-pop: 6px 6px 0 var(--ha-on-primary-container);
-  --shell-pop-sm: 4px 4px 0 var(--ha-on-primary-container);
   color: var(--ha-on-surface);
   background: var(--ha-bg);
 }
 
-/* Buy Your Country —— 蓝黑夜航图：深色底 + 亮蓝高亮 + 等宽数字 */
 .theme-byc {
   --byc-bg: #070b16;
   --byc-bg-2: #0a1120;
   --byc-surface: #0e1628;
-  --byc-surface-2: #131e34;
   --byc-fg: #e9effc;
   --byc-variant: #93a5c6;
   --byc-line: rgb(147 165 198 / 0.2);
   --byc-accent: #3f7dff;
   --byc-accent-soft: #17305e;
   --byc-accent-2: #58d6ff;
-  --byc-elev: 0 30px 70px -34px rgb(0 0 0 / 0.9);
   --byc-radius: 18px;
-  /* 外壳：深色导航 + 深色浮层，保证橙/黄元素不会漏进来 */
   --shell-bg: var(--byc-bg);
   --shell-fg: var(--byc-fg);
   --shell-edge: #1c2b48;
@@ -331,31 +268,12 @@ select,
   --shell-active: var(--byc-accent);
   --shell-hair: rgb(147 165 198 / 0.18);
   --shell-on-panel: var(--byc-fg);
-  --shell-recess: #0a1120;
   --shell-pop: 0 0 0 1px var(--byc-line);
-  --shell-pop-sm: 0 0 0 1px var(--byc-line);
   color: var(--byc-fg);
   background: var(--byc-bg);
 }
-/* 深色主题里"当前项"的字要跟着变白，否则黄底黑字那套会刺眼 */
 .theme-byc .bg-\[var\(--shell-active\)\] {
   color: #fff;
-}
-
-/* ---------- 工作室橱窗（旗舰位）：陈列柜，一页一页换 ---------- */
-/* 新页从右侧推进；key 变化 → 元素重挂 → 动画重播 */
-@keyframes zz-page {
-  from {
-    opacity: 0;
-    transform: translateX(24px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.showcase-page {
-  animation: zz-page 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 
 /* ---------- 动画 ---------- */
@@ -405,7 +323,6 @@ select,
   }
 }
 
-/* 海报手机：只有上下浮动，不与外壳的 rotate 抢同一层 transform */
 @keyframes phone-float {
   0%,
   100% {
@@ -418,7 +335,6 @@ select,
 .hero-phone-float {
   animation: phone-float 5.5s ease-in-out infinite;
 }
-/* 模拟屏幕里的"活着"的细节：光标闪烁、录制点呼吸、波形跳动 */
 @keyframes cap-caret {
   0%,
   55% {
@@ -478,8 +394,6 @@ select,
   animation: paw-fall 1.35s ease-in forwards;
 }
 
-/* 时间线的行只淡入，不平移：.reveal 的 translateY(18px) 会让每行自带的线段上下错开，
-   错峰入场时看过去就是断线。非分层规则，优先级够盖掉 .reveal 的 transform。 */
 .reveal.tl-row {
   transform: none;
 }
@@ -512,21 +426,4 @@ select,
     opacity: 1 !important;
     transform: none !important;
   }
-}
-
-.skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  z-index: 100;
-  background: var(--shell-bg);
-  color: var(--shell-fg);
-  padding: 10px 18px;
-  border-radius: 12px;
-  border: 3px solid var(--shell-edge);
-  font-weight: 800;
-}
-.skip-link:focus {
-  left: 12px;
-  top: 12px;
 }

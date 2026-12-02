@@ -1,6 +1,5 @@
 import { reducedMotion } from './i18n';
 
-/* 点击猫咪：气泡"喵~" + 3 枚掉落爪印（reduced-motion 下只出气泡） */
 export function meowAt(x, y, text) {
   const b = document.createElement('span');
   b.className = 'meow-bubble';

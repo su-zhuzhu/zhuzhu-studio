@@ -1,16 +1,3 @@
-/* zhuzhu studio — 精选作品数据（三语：zh / zhHant / en）
- *
- * 字段说明：
- *   slug              唯一标识（nav.js 靠它引用，大小写不敏感）
- *   date              首次发布月份 YYYY-MM —— 首页时间线的节点读它，并按它旧→新排序
- *   name              项目名（一般不译）
- *   tagline / desc    一句话 / 两句话介绍，{zh, zhHant, en}
- *                     取用走 lib/i18n 的 pick()；漏写 zhHant 会回退 zh（简体），不会露键名
- *   repo              主仓库链接（'#' 表示还没公开地址）
- *   page              本站详情页路径（如 '/hearai'）：产品线等处优先指向它，
- *                     没有这个字段的项目才直接开仓库
- *   featured          是否算精选（首页时间线里加亮）
- */
 export default [
   {
     slug: 'buy-your-country', date: '2026-11', featured: true, page: '/byc',
@@ -93,16 +80,5 @@ export default [
       en: 'Idle MMORPG: The Bizarre Corporate Adventure! Recruit your team and send them on business trips!'
     },
     repo: 'https://github.com/su-zhuzhu/company_adventure',
-  },
-  {
-    slug: 'git-to-dailyreport', date: '2024-04', featured: false,
-    name: { zh: 'git-to-dailyreport', zhHant: 'git-to-dailyreport', en: 'git-to-dailyreport' },
-    tagline: { zh: '智能化工作日报', zhHant: '智慧化工作日報', en: 'Automated daily work report' },
-    desc: {
-      zh: '将Git日志通过大模型自动转换成每日工作报告。',
-      zhHant: '將 Git 日誌透過大模型自動轉換成每日工作報告。',
-      en: 'Use an LLM to automatically turn Git logs into daily work reports.'
-    },
-    repo: 'https://github.com/su-zhuzhu/git-to-dailyreport',
   }
 ];
