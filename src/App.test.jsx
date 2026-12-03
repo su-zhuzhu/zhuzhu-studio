@@ -142,13 +142,13 @@ describe("英文站（默认）", () => {
     expect(PROJECTS.every((p) => /^\d{4}-(0[1-9]|1[0-2])$/.test(p.date))).toBe(true);
   });
 
-  it("导航条：产品线下拉触发器 + 联系链接 + 社交/邮件/站点图标", () => {
+  it("导航条：产品线下拉触发器 + 联系链接 + 社交/语言图标", () => {
     at("/");
     expect(
       document.querySelector('header [aria-controls="mega-panel"]'),
     ).toBeTruthy();
     expect(document.querySelector('header nav a[href="/about"]')).toBeTruthy();
-    expect(q("header .icon-btn").length).toBe(SITE.social.length + 2);
+    expect(q("header .icon-btn").length).toBe(SITE.social.length + 1);
   });
 
   it("产品线面板：hover 展开，列数跟着能解析的产品线走，宽限期后收起", async () => {

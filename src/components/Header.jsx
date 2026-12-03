@@ -157,14 +157,6 @@ export default function Header() {
           <Icon name={s.key} />
         </a>
       ))}
-      <a
-        href={SITE.email}
-        className="icon-btn"
-        aria-label={t(lang, "contact.emailCta")}
-        title={t(lang, "contact.emailCta")}
-      >
-        <Icon name="email" />
-      </a>
     </span>
   );
 

@@ -21,7 +21,7 @@ npm test             # vitest 冒烟测试（36 项，只锁结构与键，不�
 
 | 文件 | 管什么 |
 |---|---|
-| `site.js` | **邮箱、GitHub/X/Discord/B站链接**（带 `TODO` 的都是占位符，上线前只改这一个文件）、base URL、`bycPlay`（BYC 手机页游地址，那个子域是游戏本体）、`cookieDomain`/`cookieKey`/`storageKey`（语言偏好存哪儿：cookie 优先，写不进时——`file://`、隐私模式——退回 localStorage 同名键）、页脚法务链接 `footerLinks`（著作专利/数据隐私/报告 BUG/备案号；`zhOnly: true` 的只在简中站出现，备案号是 `text` 字段里的**数据**不是文案，所以不进词典） |
+| `site.js` | **邮箱、GitHub/X/Instagram/Discord/B站/小红书链接**（带 `TODO` 的都是占位符，上线前只改这一个文件；`social` 数组的顺序就是页首图标顺序，新增一家要同时补 `icons.jsx` 的图形和三份词典的 `social.<key>`）、base URL、`bycPlay`（BYC 手机页游地址，那个子域是游戏本体）、`cookieDomain`/`cookieKey`/`storageKey`（语言偏好存哪儿：cookie 优先，写不进时——`file://`、隐私模式——退回 localStorage 同名键）、页脚法务链接 `footerLinks`（著作专利/数据隐私/报告 BUG/备案号；`zhOnly: true` 的只在简中站出现，备案号是 `text` 字段里的**数据**不是文案，所以不进词典） |
 | `i18n/zh.js` | 简体中文界面文案 —— **基准文件**，一种语言一个文件，不要把多种语言写在一起 |
 | `i18n/zh-Hant.js` | 繁體中文（以 zh.js 为基准翻译；键与顺序必须一致，缺键运行时回退简体并在 dev 控制台点名） |
 | `i18n/en.js` | 英文（同样以 zh.js 为基准） |
@@ -106,6 +106,7 @@ npm run deploy -- --prune      # 顺手删掉远端 assets/ 里本地已经没�
 
 ### 导航条与浮层
 - 导航条保持"薄薄一层"：条高 `min-h-[42px]`（`--nav-bar`）；交互盒子统一 30px 高（文字链接 `linkCls`、图标按钮 `.nav-bar .icon-btn`；抽屉里仍是 38px 触屏尺寸），条内图标 svg 的可见高度走 `var(--nav-mark)`（20px）；**品牌 logo 是例外**：`var(--nav-logo)`（24px）+ `var(--nav-logo-lift)`（-3px 上移，原图重心偏下，不抬就看着偏低）。这几个值都在 `index.css` 顶部的 `:root`，调持平只改这里。文字链接字号 `.85rem`、品牌字 `.95rem`；**触发器里不放箭头字符**（▾ 已去掉，盒子是正方形，不会再被挤成圆点）。**条底部不要加黑线/阴影**，靠 brand 黄底与 paper 纸色的色差区分
+- 条右侧的图标只有 **`SITE.social` + 语言切换**，不放邮件图标（`mailto` 入口在 HearAI 页 CTA `contact.emailCta`）；社交再加就会顶到 768px 断点的宽度上限，要加全局邮箱入口请放页脚，别塞回薄条
 - 文字链接和按钮都用 `inline-flex` + 固定高度，跟条内图标按钮同高，避免一个是行盒一个是块盒造成错位
 - 浮层（产品线大菜单 + 语言下拉）**hover 就展开，不用点**：收起走 `openMega / holdMega / dropMega`（离开触发器 140ms 宽限期，手挪进面板会取消），另有 Esc 与"点到导航条外"兜底；触屏没有 hover，所以点按钮也算展开
 - 面板不是按钮的子节点，鼠标从按钮挪向面板会先触发按钮的 `mouseleave` ⇒ **收起必须有宽限期**，否则一路挪过去就把面板关掉了

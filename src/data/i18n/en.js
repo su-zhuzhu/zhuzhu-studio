@@ -127,7 +127,7 @@ export default {
     emailCta: 'Email us'
   },
   social: {
-    github: 'GitHub', x: 'X', discord: 'Discord',
+    github: 'GitHub', x: 'X', instagram: 'Instagram', discord: 'Discord',
     bilibili: 'Bilibili', xiaohongshu: 'Xiaohongshu'
   },
   footer: {
