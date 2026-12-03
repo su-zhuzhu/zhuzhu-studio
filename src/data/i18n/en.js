@@ -26,7 +26,7 @@ export default {
     lang: 'Switch language', menu: 'Menu'
   },
   hero: {
-    title: 'HearAI · Listening',
+    title: 'HearAI · v3',
     sub: 'Built on HVPT (High-Variability Phonetic Training): AI keeps generating audio across ever-changing voices and contexts, so your brain learns to recognise speech instead of memorising one recording. Every listen is a brand-new voice.',
     ctaWebsite: 'Visit the site',
     ctaDownload: 'Download now',

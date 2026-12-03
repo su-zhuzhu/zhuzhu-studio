@@ -26,7 +26,7 @@ export default {
     lang: '切换语言', menu: '菜单'
   },
   hero: {
-    title: 'HearAI · 听',
+    title: 'HearAI · v3',
     sub: 'HVPT（高变异语音训练）理念，通过 AI 持续生成大量不同声线、语境的音频，让大脑真正学会识别声音，而不是记住某一个录音。每一次聆听，都是全新的声音。',
     ctaWebsite: '前往官网',
     ctaDownload: '立即下载',

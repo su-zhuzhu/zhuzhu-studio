@@ -9,10 +9,10 @@ export default {
   bycPlay: 'https://byc.zhuzhu.website',
   social: [
     { key: 'github', url: 'https://github.com/su-zhuzhu' },
-    { key: 'x', url: 'https://x.com/TODO-zhuzhu' },
-    { key: 'discord', url: 'https://discord.gg/TODO' },
-    { key: 'bilibili', url: 'https://space.bilibili.com/TODO' },
-    { key: 'xiaohongshu', url: 'https://www.xiaohongshu.com/user/profile/TODO' }
+    { key: 'x', url: 'https://x.com/zhuzhu_studio' },
+    { key: 'discord', url: 'https://discord.gg/nCBvfWx2E' },
+    { key: 'bilibili', url: 'https://live.bilibili.com/1978986435' },
+    { key: 'xiaohongshu', url: 'https://www.xiaohongshu.com/user/profile/678fbd8c000000000d009e0f' }
   ],
   footerLinks: [
     { key: 'copyright', url: '#' },
