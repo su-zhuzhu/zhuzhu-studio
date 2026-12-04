@@ -7,6 +7,7 @@ export default {
 
   email: 'mailto:muyu.zhouyu@gmail.com',
   bycPlay: 'https://byc.zhuzhu.website',
+  hearaiStatApi: 'https://api.zhuzhu.website/hearai/api/stats/info',
   social: [
     { key: 'github', url: 'https://github.com/su-zhuzhu' },
     { key: 'x', url: 'https://x.com/zhuzhu_studio' },

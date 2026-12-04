@@ -54,6 +54,11 @@ beforeAll(() => {
     ].join(""),
   );
 
+  Element.prototype.scrollIntoView = () => {};
+  window.scrollTo = () => {};
+  // 测试一律不联网：默认让所有 fetch 失败，要数据就在用例里临时换掉
+  globalThis.fetch = () => Promise.reject(new Error("test: 不发真实请求"));
+
   window.matchMedia = (query) => ({
     matches: true,
     media: query,
@@ -70,6 +75,10 @@ afterEach(() => {
   document.cookie = `${SITE.cookieKey}=; Path=/; Max-Age=0`;
   try {
     delete navigator.languages;
+  } catch {
+  }
+  try {
+    delete navigator.clipboard;
   } catch {
   }
 });
@@ -110,16 +119,25 @@ describe("英文站（默认）", () => {
     expect(paws[0].parentElement.getAttribute("style")).toMatch(/mask-image/);
   });
 
-  it("首页时间线：节点按日期升序，Goto 三态（站内页 / 外链 / 置灰）", () => {
+  it("首页卡片：两列等高网格、按日期倒序，Goto 三态（站内页 / 外链 / 置灰）", () => {
     at("/");
-    const dates = q("main [data-tl-date]").map((e) => e.getAttribute("data-tl-date"));
-    expect(dates).toEqual([...PROJECTS.map((p) => p.date)].sort());
-    expect(q("main [data-tl-row]").length).toBe(PROJECTS.length);
+    const cards = q("main [data-card]");
+    expect(cards.map((e) => e.getAttribute("data-card"))).toEqual(
+      PROJECTS.slice()
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .map((p) => p.slug),
+    );
+    expect(cards.length).toBe(PROJECTS.length);
+    expect(cards[0].parentElement.getAttribute("class")).toContain("md:grid-cols-2");
+    cards.forEach((c) => expect(c.getAttribute("class")).not.toMatch(/span/));
     expect(q("main [data-goto]").length).toBe(PROJECTS.length);
 
-    const titles = q("main [data-tl-row] h3");
+    const titles = q("main [data-card] h3");
     expect(titles.length).toBe(PROJECTS.length);
     titles.forEach((h) => expect(h.querySelector("a")).toBe(null));
+    expect(q("main [data-card] [data-star]").length).toBe(
+      PROJECTS.filter((x) => x.featured).length,
+    );
 
     const hasPage = PROJECTS.filter((x) => x.page);
     const hasRepo = PROJECTS.filter((x) => !x.page && x.repo && x.repo !== "#");
@@ -138,7 +156,7 @@ describe("英文站（默认）", () => {
     expect(document.querySelector("section[aria-labelledby='releases-title']")).toBeTruthy();
   });
 
-  it("projects.js 每条都有合法 date（时间线节点读它）", () => {
+  it("projects.js 每条都有合法 date（首页卡片排序读它）", () => {
     expect(PROJECTS.every((p) => /^\d{4}-(0[1-9]|1[0-2])$/.test(p.date))).toBe(true);
   });
 
@@ -361,7 +379,7 @@ describe("英文站（默认）", () => {
     expect(q('section[aria-labelledby="principles-title"] > div > div').length).toBe(nP);
   });
 
-  it("/hearai：带自己的主题色，四张功能卡 + 获取清单与词典一致", () => {
+  it("/hearai：带自己的主题色，四张功能卡 + 获取清单 + 统计卡与词典一致", () => {
     at("/hearai");
     const p = PROJECTS.find((x) => x.slug === "hearai");
     const root = document.querySelector(".theme-hearai");
@@ -378,11 +396,134 @@ describe("英文站（默认）", () => {
     );
     expect(getKeys.length).toBeGreaterThan(0);
     expect(q("#hearai-get li a").length).toBe(getKeys.length);
-    expect(!!document.getElementById("hearai-end-title")).toBe(true);
+    // 清单来自 data/projects.js 的 downloads，链接必须是填好的真地址（没填时回落 repo）
+    const lis = q("#hearai-get li");
+    expect(lis.length).toBe(p.downloads.length);
+    lis.forEach((li, i) => {
+      const d = p.downloads[i];
+      const href = li.querySelector("a").getAttribute("href");
+      expect(href).toBe(d.url && d.url !== "#" ? d.url : p.repo);
+      expect(href).toMatch(/^https?:\/\//);
+      const btn = li.querySelector("button");
+      if (!d.code) {
+        expect(btn).toBe(null);
+        return;
+      }
+      expect(btn.getAttribute("aria-label")).toBe(copy("en", "hearai.codeCopy"));
+      expect(btn.textContent).toContain(copy("en", "hearai.codeLabel"));
+      expect(btn.textContent).toContain(d.code);
+    });
+    const statKeys = ["statSentences", "statUpdated", "statLearned"];
+    expect(q("#hearai-stats dt").map((d) => d.textContent)).toEqual(
+      statKeys.map((k) => copy("en", `hearai.${k}`)),
+    );
+    expect(q("#hearai-stats dd").length).toBe(statKeys.length);
+    // 统计卡在获取清单之前
+    const ids = q("main section[id]").map((s) => s.id);
+    expect(ids.indexOf("hearai-stats")).toBeLessThan(ids.indexOf("hearai-get"));
     expect(main()?.textContent).toContain(pick("en", p.tagline));
     expect(document.querySelector('link[rel="canonical"]').getAttribute("href")).toBe(
       `${SITE.base}/hearai`,
     );
+  });
+
+  it("实时数据：GET hearaiStatApi，code 0 才认，三格按 fmt 格式化", async () => {
+    const real = globalThis.fetch;
+    const urls = [];
+    globalThis.fetch = (url) => {
+      urls.push(String(url));
+      return Promise.resolve({
+        ok: true,
+        json: () =>
+          Promise.resolve({
+            code: 0,
+            message: "success",
+            data: {
+              totalSentenceCount: 2993,
+              sentenceUpdatedAt: 20251215,
+              userSentenceTotalCount: 49,
+            },
+          }),
+      });
+    };
+    at("/hearai");
+    await waitFor(() =>
+      expect(q("#hearai-stats dd").map((d) => d.textContent)).toEqual([
+        "2,993",
+        "2025-12-15",
+        "49",
+      ]),
+    );
+    expect(urls).toEqual([SITE.hearaiStatApi]);
+    globalThis.fetch = real;
+  });
+
+  it("实时数据：code 非 0 / 请求失败都只留占位，三格和标签不许消失", async () => {
+    const real = globalThis.fetch;
+    globalThis.fetch = () =>
+      Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ code: 500, message: "error", data: null }),
+      });
+    at("/hearai");
+    await waitFor(() =>
+      expect(q("#hearai-stats dd").map((d) => d.textContent)).toEqual([
+        "—",
+        "—",
+        "—",
+      ]),
+    );
+    expect(q("#hearai-stats dt").length).toBe(3);
+    globalThis.fetch = real;
+  });
+
+  it("提取码一键复制：写进剪贴板并回显已复制", async () => {
+    const p = PROJECTS.find((x) => x.slug === "hearai");
+    const i = p.downloads.findIndex((d) => d.code);
+    const written = [];
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: (v) => {
+          written.push(v);
+          return Promise.resolve();
+        },
+      },
+    });
+    at("/hearai");
+    fireEvent.click(q("#hearai-get li")[i].querySelector("button"));
+    await waitFor(() => expect(written).toEqual([p.downloads[i].code]));
+    expect(q("#hearai-get li")[i].querySelector("button").textContent).toBe(
+      copy("en", "hearai.codeCopied"),
+    );
+  });
+
+  it("跨页锚点：首页「立即下载」落到 /hearai 后接着滚到下载区", async () => {
+    const seen = [];
+    Element.prototype.scrollIntoView = function () {
+      seen.push(this.id);
+    };
+    at("/");
+    fireEvent.click(document.querySelector('main a[href="/hearai#hearai-get"]'));
+    await waitFor(() => expect(seen).toContain("hearai-get"));
+    Element.prototype.scrollIntoView = () => {};
+  });
+
+  it("换页滚回顶部；URL 带 hash 时不抢锚点的活", () => {
+    const calls = [];
+    const real = window.scrollTo;
+    window.scrollTo = (arg) => calls.push(arg);
+    at("/");
+    expect(calls.length).toBe(1);
+    expect(calls[0]).toMatchObject({ top: 0, behavior: "instant" });
+
+    fireEvent.click(document.querySelector('main a[href="/hearai#hearai-get"]'));
+    expect(calls.length).toBe(1);
+
+    fireEvent.click(document.querySelector('a[href="/about"]'));
+    expect(calls.length).toBe(2);
+
+    window.scrollTo = real;
   });
 
   it("未知路由渲染 404，并给出回首页入口", () => {

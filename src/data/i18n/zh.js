@@ -59,13 +59,18 @@ export default {
     f4Title: '记忆模型强化',
     f4Desc: '根据你的复习情况调整后面练什么，把遗忘压到最低。',
     getTitle: '下载 HearAI',
-    getSub: '支持 Android 和 iOS，另有蓝奏云网盘与安装包。',
+    getSub: '仅支持 Android，多平台计划上线中。',
     freeLabel: '免费',
     getLanzou: '蓝奏云网盘下载',
     getBaidu: '百度网盘下载',
-    getAndroid: 'Android 下载',
-    endTitle: '耳朵是练出来的，不是背出来的',
-    endSub: '每一轮都是新句子、新音色 —— 你练的其实是「听」这件事本身。'
+    getAndroid: '直接下载',
+    codeLabel: '提取码',
+    codeCopy: '复制提取码',
+    codeCopied: '已复制',
+    statsTitle: '实时数据',
+    statSentences: '语句库总数',
+    statUpdated: '语句库更新时间',
+    statLearned: '累计学习次数'
   },
   byc: {
     title: 'Buy Your Country',

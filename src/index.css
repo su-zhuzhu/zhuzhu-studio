@@ -145,31 +145,6 @@ select,
     flex: 1.15 1 320px;
   }
 
-  .tl-list {
-    --tl-gap: 32px;
-    row-gap: var(--tl-gap);
-  }
-  @media (min-width: 768px) {
-    .tl-list {
-      --tl-gap: 56px;
-    }
-  }
-  .tl-rail {
-    position: absolute;
-    top: calc(var(--tl-gap) / -2 - 3px);
-    bottom: calc(var(--tl-gap) / -2 - 3px);
-    left: 50%;
-    width: 4px;
-    margin-left: -2px;
-    background: rgb(31 27 22 / 0.22);
-  }
-  .tl-row:first-child .tl-rail {
-    top: 50%;
-  }
-  .tl-row:last-child .tl-rail {
-    bottom: 50%;
-  }
-
   .sticker {
     @apply bg-white border-[3px] border-ink;
     border-radius: var(--radius-sticker);
@@ -392,10 +367,6 @@ select,
   pointer-events: none;
   color: #1f1b16;
   animation: paw-fall 1.35s ease-in forwards;
-}
-
-.reveal.tl-row {
-  transform: none;
 }
 
 /* 滚动渐入 */

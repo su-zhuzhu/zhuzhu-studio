@@ -59,13 +59,18 @@ export default {
     f4Title: 'Memory reinforcement',
     f4Desc: 'What you practise next is shaped by your review history, keeping forgetting to a minimum.',
     getTitle: 'Get HearAI',
-    getSub: 'Android and iOS supported, plus Lanzou and Baidu cloud mirrors.',
+    getSub: 'Android for now — more platforms are on the way.',
     freeLabel: 'Free',
     getLanzou: 'Lanzou cloud download',
     getBaidu: 'Baidu Netdisk download',
-    getAndroid: 'Android download',
-    endTitle: 'Ears are trained, not memorised',
-    endSub: 'Every round is a new sentence in a new voice — what you practise is listening itself.'
+    getAndroid: 'Direct download',
+    codeLabel: 'Code',
+    codeCopy: 'Copy access code',
+    codeCopied: 'Copied',
+    statsTitle: 'Live data',
+    statSentences: 'Sentences in the library',
+    statUpdated: 'Library last updated',
+    statLearned: 'Total study sessions'
   },
   byc: {
     title: 'Buy Your Country',

@@ -3,7 +3,7 @@ import { useLang } from "../hooks/useLang";
 import { t } from "../lib/i18n";
 import Phone from "../components/Phone";
 import { HearAiCover } from "../components/covers";
-import Timeline from "../components/Timeline";
+import Cards from "../components/Cards";
 import { Paw } from "../components/Sprite";
 
 export default function Home() {
@@ -71,7 +71,7 @@ export default function Home() {
             </p>
           </div>
           <div className="mt-12 md:mt-16">
-            <Timeline />
+            <Cards />
           </div>
         </div>
       </section>

@@ -24,6 +24,11 @@ export default [
       en: 'HVPT (High Variability Phonetic Training) uses AI to generate abundant audio with varied voices and contexts, helping the brain learn to identify sounds rather than remember a single recording. Every listen brings a new voice.'
     },
     repo: 'https://github.com/muyu66/hear-ai-flutter',
+    downloads: [
+      { key: 'getAndroid', url: 'https://hearai.zhuzhu.website/dl/hearai-3.0.apk' },
+      { key: 'getLanzou', url: 'https://wwbtv.lanzout.com/iludG4ic1uub', code: 'h1ha' },
+      { key: 'getBaidu', url: 'https://pan.baidu.com/s/1e0yleJNuirxq8uqVQgSyjA?pwd=teed', code: '' },
+    ],
   },
   {
     slug: 'live-stream-pet', date: '2026-10', featured: false,

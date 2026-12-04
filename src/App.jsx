@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { reducedMotion } from "./lib/i18n";
 import Footer from "./components/Footer";
 import Header from "./components/Header";
 import Sprite from "./components/Sprite";
@@ -21,13 +22,37 @@ const PAGES = [
 const SHELL = { "/hearai": "theme-hearai", "/byc": "theme-byc" };
 
 export default function App() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const [lang, setLangState] = useState(detectLang);
   const ctx = useMemo(
     () => ({ lang, setLang: (code) => setLangState(storeLang(code) ?? code) }),
     [lang],
   );
   useRouteMeta(lang, pathname);
+
+  useEffect(() => {
+    if (hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname, hash]);
+
+  useEffect(() => {
+    if (!hash) return undefined;
+    let raf = 0;
+    let tries = 0;
+    const go = () => {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (el) {
+        el.scrollIntoView({
+          behavior: reducedMotion() ? "auto" : "smooth",
+          block: "start",
+        });
+      } else if (tries++ < 10) {
+        raf = requestAnimationFrame(go);
+      }
+    };
+    raf = requestAnimationFrame(go);
+    return () => cancelAnimationFrame(raf);
+  }, [pathname, hash]);
 
   const legacy = pathname.match(/^\/zh(?:-hant)?(\/.*)?$/);
   if (legacy) return <Navigate to={legacy[1] || "/"} replace />;

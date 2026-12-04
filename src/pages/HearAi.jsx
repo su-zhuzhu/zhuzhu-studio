@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useLang } from "../hooks/useLang";
 import { t, pick } from "../lib/i18n";
 import PROJECTS from "../data/projects";
@@ -9,12 +10,77 @@ const HERO_BARS = [
   42, 18, 28, 12,
 ];
 const FEATURES = [1, 2, 3, 4];
-const PLATFORMS = ["getAndroid", "getLanzou", "getBaidu"];
+
+const STATS = [
+  { key: "totalSentenceCount", label: "statSentences", fmt: "count" },
+  { key: "sentenceUpdatedAt", label: "statUpdated", fmt: "ymd" },
+  { key: "userSentenceTotalCount", label: "statLearned", fmt: "count" },
+];
+
+const STAT_PENDING = "—";
+
+const showStat = (value, fmt) =>
+  typeof value !== "number" || !Number.isFinite(value)
+    ? STAT_PENDING
+    : fmt === "ymd"
+      ? String(value)
+          .padStart(8, "0")
+          .replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3")
+      : value.toLocaleString("en-US");
+
+const copyText = async (text) => {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+};
 
 export default function HearAi() {
   const lang = useLang();
   const p = PROJECTS.find((x) => x.slug === "hearai");
   const repo = p?.repo && p.repo !== "#" ? p.repo : "#";
+  const downloads = p?.downloads ?? [];
+  const hrefOf = (d) => (d.url && d.url !== "#" ? d.url : repo);
+  const [copied, setCopied] = useState("");
+  const [stats, setStats] = useState(null);
+
+  useEffect(() => {
+    if (!copied) return undefined;
+    const id = setTimeout(() => setCopied(""), 1800);
+    return () => clearTimeout(id);
+  }, [copied]);
+
+  useEffect(() => {
+    if (!SITE.hearaiStatApi) return undefined;
+    const ctrl = new AbortController();
+    fetch(SITE.hearaiStatApi, { signal: ctrl.signal, headers: { Accept: "application/json" } })
+      .then((res) =>
+        res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`)),
+      )
+      .then((body) => {
+        if (body?.code !== 0 || !body.data) return;
+        setStats(body.data);
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted) setStats(null);
+      });
+    return () => ctrl.abort();
+  }, []);
 
   const card =
     "rounded-[var(--ha-radius)] border border-[var(--ha-outline)] bg-[var(--ha-surface)] shadow-[var(--ha-elev)]";
@@ -47,14 +113,6 @@ export default function HearAi() {
               className={`${pill} bg-white text-[var(--ha-primary)] shadow-[0_10px_28px_rgb(0_0_0/.14)]`}
             >
               {t(lang, "hearai.ctaGet")}
-            </a>
-            <a
-              href={repo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${pill} border border-white/45 text-white hover:border-white`}
-            >
-              {t(lang, "hearai.ctaGithub")}
             </a>
           </p>
         </div>
@@ -104,6 +162,34 @@ export default function HearAi() {
           </div>
         </section>
 
+        {/* ---------- 实时数据 ---------- */}
+        <section
+          id="hearai-stats"
+          className="mt-16 scroll-mt-[74px]"
+          aria-labelledby="hearai-stats-title"
+        >
+          <div className={`${card} px-7 py-9 md:px-9`}>
+            <h2
+              id="hearai-stats-title"
+              className="m-0 text-center text-[clamp(1.4rem,3.6vw,1.85rem)] font-extrabold tracking-[-.02em] text-[var(--ha-primary)]"
+            >
+              {t(lang, "hearai.statsTitle")}
+            </h2>
+            <dl className="m-0 mt-9 grid gap-x-6 gap-y-9 sm:grid-cols-3">
+              {STATS.map((s) => (
+                <div key={s.key} className="text-center">
+                  <dt className="m-0 text-[.85rem] font-bold text-[var(--ha-on-variant)]">
+                    {t(lang, `hearai.${s.label}`)}
+                  </dt>
+                  <dd className="m-0 mt-2 font-mono text-[clamp(1.85rem,5vw,2.45rem)] font-extrabold leading-none tracking-[-.03em] tabular-nums text-[var(--ha-on-surface)]">
+                    {showStat(stats?.[s.key], s.fmt)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
         {/* ---------- 获取 ---------- */}
         <section
           id="hearai-get"
@@ -136,63 +222,53 @@ export default function HearAi() {
             </div>
 
             <ul className="m-0 list-none p-0">
-              {PLATFORMS.map((k, i) => (
-                <li key={k}>
+              {downloads.map((d, i) => (
+                <li
+                  key={d.key}
+                  className={`flex flex-wrap items-center gap-x-3 ${i > 0 ? `border-t border-[var(--ha-outline)]` : ""}`}
+                >
                   <a
-                    href={repo}
+                    href={hrefOf(d)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`flex items-center gap-4 py-4 no-underline transition-colors ${i > 0 ? `border-t border-[var(--ha-outline)]` : ""}`}
+                    className="flex min-w-0 flex-1 items-center gap-4 py-4 no-underline transition-colors"
                   >
                     <span className="font-mono text-[.72rem] tabular-nums text-[var(--ha-on-variant)]">
                       0{i + 1}
                     </span>
                     <span className="text-[.98rem] font-bold text-[var(--ha-on-surface)]">
-                      {t(lang, `hearai.${k}`)}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="ml-auto text-[var(--ha-primary)]"
-                    >
-                      →
+                      {t(lang, `hearai.${d.key}`)}
                     </span>
                   </a>
+                  {d.code && (
+                    <button
+                      type="button"
+                      title={t(lang, "hearai.codeCopy")}
+                      aria-label={t(lang, "hearai.codeCopy")}
+                      onClick={() =>
+                        copyText(d.code).then((ok) => ok && setCopied(d.key))
+                      }
+                      className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-dashed border-[var(--ha-outline)]/60 bg-[var(--ha-primary-container)]/45 px-3.5 text-[.78rem] font-bold text-[var(--ha-on-primary-container)] transition-colors hover:bg-[var(--ha-primary-container)]/80 active:scale-[.97]"
+                    >
+                      {copied === d.key ? (
+                        <span>{t(lang, "hearai.codeCopied")}</span>
+                      ) : (
+                        <>
+                          <span>{t(lang, "hearai.codeLabel")}</span>
+                          <span className="font-mono text-[.9rem] tracking-[.06em]">
+                            {d.code}
+                          </span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                  <span aria-hidden="true" className="text-[var(--ha-primary)]">
+                    →
+                  </span>
                 </li>
               ))}
             </ul>
           </div>
-        </section>
-
-        {/* ---------- 收尾 ---------- */}
-        <section
-          className="mt-16 rounded-[28px] bg-[var(--ha-primary-container)] px-7 py-12 text-center md:px-12"
-          aria-labelledby="hearai-end-title"
-        >
-          <h2
-            id="hearai-end-title"
-            className="mx-auto m-0 max-w-[24ch] text-[clamp(1.45rem,4vw,2.05rem)] font-extrabold leading-[1.32] tracking-[-.025em] text-[var(--ha-on-primary-container)]"
-          >
-            {t(lang, "hearai.endTitle")}
-          </h2>
-          <p className="mx-auto mt-4 max-w-[48ch] text-[.98rem] leading-[1.75] text-[var(--ha-on-primary-container)]/75">
-            {t(lang, "hearai.endSub")}
-          </p>
-          <p className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
-            <a
-              href={repo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${pill} bg-[var(--ha-primary)] text-white shadow-[0_10px_26px_rgb(255_122_0/.32)]`}
-            >
-              {t(lang, "hearai.ctaGithub")}
-            </a>
-            <a
-              href={SITE.email}
-              className="inline-flex h-12 items-center px-2 text-[.95rem] font-bold text-[var(--ha-on-primary-container)] no-underline underline-offset-4 hover:underline"
-            >
-              {t(lang, "contact.emailCta")}
-            </a>
-          </p>
         </section>
       </div>
     </div>
