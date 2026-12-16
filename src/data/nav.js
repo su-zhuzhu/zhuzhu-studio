@@ -12,6 +12,6 @@ export default [
   {
     key: 'DEV', icon: '🛠️',
     name: { zh: '开发', zhHant: '開發', en: 'Developers' },
-    slugs: ['tiny-voter', 'git-to-dailyreport']
+    slugs: ['job-matcher', 'tiny-voter', 'git-to-dailyreport']
   }
 ];

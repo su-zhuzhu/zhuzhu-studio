@@ -21,13 +21,13 @@ export default [
     desc: {
       zh: 'HVPT（高变异语音训练）理念，通过 AI 持续生成大量不同声线、语境的音频，让大脑真正学会识别声音，而不是记住某一个录音。每一次聆听，都是全新的声音。',
       zhHant: 'HVPT（高變異語音訓練）理念，透過 AI 持續生成大量不同聲線、語境的音訊，讓大腦真正學會辨識聲音，而不是記住某一段錄音。每一次聆聽，都是全新的聲音。',
-      en: 'HVPT (High Variability Phonetic Training) uses AI to generate abundant audio with varied voices and contexts, helping the brain learn to identify sounds rather than remember a single recording. Every listen brings a new voice.'
+      en: 'HVPT uses AI-generated voices and contexts to train your brain to recognize sounds, not memorize recordings. Every listen brings a new voice.'
     },
     repo: 'https://github.com/muyu66/hear-ai-flutter',
     downloads: [
       { key: 'getAndroid', url: 'https://hearai.zhuzhu.website/dl/hearai-3.0.apk' },
-      { key: 'getLanzou', url: 'https://wwbtv.lanzout.com/iludG4ic1uub', code: 'h1ha' },
-      { key: 'getBaidu', url: 'https://pan.baidu.com/s/1e0yleJNuirxq8uqVQgSyjA?pwd=teed', code: '' },
+      { key: 'getLanzou', url: 'https://wwbtv.lanzout.com/iBJte4ipp9cj', code: '6xeu' },
+      { key: 'getBaidu', url: 'https://pan.baidu.com/s/1vKFNKdWaegSZmuyrDjv3pg?pwd=db2r', code: '' },
     ],
   },
   {
@@ -67,7 +67,7 @@ export default [
     desc: {
       zh: '以社区真实需求为导向的轻量化投票系统，可内嵌于软件或游戏中，作为社区共建的决策工具。用户可提交需求，社区成员通过免费票或付费票表达支持，管理员负责审核需求并推动落地实施。',
       zhHant: '以社群真實需求為導向的輕量化投票系統，可內嵌於軟體或遊戲中，作為社群共建的決策工具。使用者可提交需求，社群成員透過免費票或付費票表達支持，管理員負責審核需求並推動落地實施。',
-      en: 'A lightweight voting system driven by real community needs. Embeddable in software or games, it serves as a decision-making tool for community co-building: users submit requests, members support them with free or paid votes, and admins review and drive implementation.'
+      en: 'A lightweight, embeddable voting system for community-driven decisions. Users submit requests, members support them with free or paid votes, and admins review and prioritize implementation.'
     },
     repo: 'https://github.com/su-zhuzhu/tiny-voter',
   },
@@ -85,5 +85,24 @@ export default [
       en: 'Idle MMORPG: The Bizarre Corporate Adventure! Recruit your team and send them on business trips!'
     },
     repo: 'https://github.com/su-zhuzhu/company_adventure',
+  },
+  {
+    slug: 'job-matcher', date: '2026-12', featured: false,
+    name: {
+      zh: 'Job Matcher',
+      zhHant: 'Job Matcher',
+      en: 'Job Matcher'
+    },
+    tagline: {
+      zh: '结构化你的简历，自动匹配可能适合你的职位。',
+      zhHant: '結構化你的履歷，智慧配對可能適合你的職缺。',
+      en: 'Smart resume-to-job matching.'
+    },
+    desc: {
+      zh: '结构化解析你的简历，帮你自动智能匹配可能适合你的职位。支持智联招聘、BOSS直聘、猎聘等网站，提供服务端和插件。',
+      zhHant: '結構化解析你的履歷，智慧配對可能適合你的職缺。支援智聯招聘、BOSS直聘、獵聘等求職平台，提供伺服器端服務與瀏覽器擴充功能。',
+      en: 'Structure your resume and automatically match it with relevant jobs across platforms like Zhaopin, BOSS Zhipin, and Liepin. Includes a backend service and browser extension.'
+    },
+    repo: 'https://github.com/su-zhuzhu/job-matcher',
   }
 ];
