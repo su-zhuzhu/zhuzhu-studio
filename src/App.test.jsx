@@ -31,6 +31,8 @@ const at = (path) =>
 const remember = (code) => localStorage.setItem(SITE.storageKey, code);
 const browserLangs = (...list) =>
   Object.defineProperty(navigator, "languages", { value: list, configurable: true });
+const socialsFor = (lang) =>
+  SITE.social.filter((s) => !s.langs || s.langs.includes(lang));
 const q = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const main = () => document.querySelector("main");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -121,27 +123,29 @@ describe("英文站（默认）", () => {
 
   it("首页卡片：两列等高网格、按日期倒序，Goto 三态（站内页 / 外链 / 置灰）", () => {
     at("/");
+    const shown = PROJECTS.slice()
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, 6);
     const cards = q("main [data-card]");
     expect(cards.map((e) => e.getAttribute("data-card"))).toEqual(
-      PROJECTS.slice()
-        .sort((a, b) => b.date.localeCompare(a.date))
-        .map((p) => p.slug),
+      shown.map((p) => p.slug),
     );
-    expect(cards.length).toBe(PROJECTS.length);
+    expect(cards.length).toBe(shown.length);
+    expect(cards.length).toBeLessThanOrEqual(6);
     expect(cards[0].parentElement.getAttribute("class")).toContain("md:grid-cols-2");
     cards.forEach((c) => expect(c.getAttribute("class")).not.toMatch(/span/));
-    expect(q("main [data-goto]").length).toBe(PROJECTS.length);
+    expect(q("main [data-goto]").length).toBe(shown.length);
 
     const titles = q("main [data-card] h3");
-    expect(titles.length).toBe(PROJECTS.length);
+    expect(titles.length).toBe(shown.length);
     titles.forEach((h) => expect(h.querySelector("a")).toBe(null));
     expect(q("main [data-card] [data-star]").length).toBe(
-      PROJECTS.filter((x) => x.featured).length,
+      shown.filter((x) => x.featured).length,
     );
 
-    const hasPage = PROJECTS.filter((x) => x.page);
-    const hasRepo = PROJECTS.filter((x) => !x.page && x.repo && x.repo !== "#");
-    const neither = PROJECTS.filter((x) => !x.page && (!x.repo || x.repo === "#"));
+    const hasPage = shown.filter((x) => x.page);
+    const hasRepo = shown.filter((x) => !x.page && x.repo && x.repo !== "#");
+    const neither = shown.filter((x) => !x.page && (!x.repo || x.repo === "#"));
 
     hasPage.forEach((x) =>
       expect(!!document.querySelector(`main a[data-goto][href="${x.page}"]`)).toBe(
@@ -166,7 +170,11 @@ describe("英文站（默认）", () => {
       document.querySelector('header [aria-controls="mega-panel"]'),
     ).toBeTruthy();
     expect(document.querySelector('header nav a[href="/about"]')).toBeTruthy();
-    expect(q("header .icon-btn").length).toBe(SITE.social.length + 1);
+    expect(q("header .icon-btn").length).toBe(socialsFor("en").length + 1);
+    expect(socialsFor("en").map((s) => s.key)).toEqual(["tiktok", "x", "github"]);
+    expect(q("header a.icon-btn").map((a) => a.getAttribute("href"))).toEqual(
+      socialsFor("en").map((s) => s.url),
+    );
   });
 
   it("产品线面板：hover 展开，列数跟着能解析的产品线走，宽限期后收起", async () => {
@@ -546,7 +554,7 @@ describe("英文站（默认）", () => {
     expect(q("button", f).length).toBe(0);
     expect(
       q("a[href]", f).filter((a) =>
-        SITE.social.some((s) => a.getAttribute("href") === s.url),
+        SITE.social.some((s) => s.url !== "#" && a.getAttribute("href") === s.url),
       ).length,
     ).toBe(0);
     expect(links.map((a) => a.textContent).join("|")).not.toContain(
@@ -579,6 +587,14 @@ describe("简体中文（浏览器语言 / 记住的选择）", () => {
     expect(
       items.find((b) => b.textContent.includes("简体中文")).getAttribute("aria-current"),
     ).toBe("true");
+    expect(socialsFor("zh").map((s) => s.key)).toEqual([
+      "bilibili",
+      "xiaohongshu",
+      "github",
+    ]);
+    expect(q("header a.icon-btn").map((a) => a.getAttribute("href"))).toEqual(
+      socialsFor("zh").map((s) => s.url),
+    );
   });
 
   it("zh + /hearai：中文文案，canonical 归 HearAI 自己的域名", () => {
@@ -645,6 +661,14 @@ describe("繁體中文（浏览器语言 / 记住的选择）", () => {
     ).toBe(`${SITE.base}/`);
     expect(q('link[rel="alternate"]').length).toBe(0);
     expect(q('meta[property="og:url"]').length).toBe(1);
+    expect(socialsFor("zh-Hant").map((s) => s.key)).toEqual([
+      "tiktok",
+      "x",
+      "github",
+    ]);
+    expect(q("header a.icon-btn").map((a) => a.getAttribute("href"))).toEqual(
+      socialsFor("zh-Hant").map((s) => s.url),
+    );
   });
 
   it("繁中首屏：产品线名称读 zhHant 字段，备案号只出现在简中", () => {

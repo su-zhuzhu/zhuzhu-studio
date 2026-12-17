@@ -142,9 +142,11 @@ export default function Header() {
       </div>
     ));
 
+  const socials = SITE.social.filter((s) => !s.langs || s.langs.includes(lang));
+
   const socialRow = (
     <span className="inline-flex items-center gap-0.5">
-      {SITE.social.map((s) => (
+      {socials.map((s) => (
         <a
           key={s.key}
           href={s.url}

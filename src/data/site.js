@@ -9,12 +9,11 @@ export default {
   bycPlay: 'https://byc.zhuzhu.website',
   hearaiStatApi: 'https://api.zhuzhu.website/hearai/api/stats/info',
   social: [
-    { key: 'github', url: 'https://github.com/su-zhuzhu' },
-    { key: 'x', url: 'https://x.com/zhuzhu_studio' },
-    { key: 'instagram', url: 'https://www.instagram.com/zhu_zhu_studio' },
-    { key: 'discord', url: 'https://discord.gg/nCBvfWx2E' },
-    { key: 'bilibili', url: 'https://live.bilibili.com/1978986435' },
-    { key: 'xiaohongshu', url: 'https://www.xiaohongshu.com/user/profile/678fbd8c000000000d009e0f' }
+    { key: 'tiktok', url: '#', langs: ['en', 'zh-Hant'] }, // TODO: 替换为真实 TikTok 链接
+    { key: 'x', url: 'https://x.com/zhuzhu_studio', langs: ['en', 'zh-Hant'] },
+    { key: 'bilibili', url: 'https://live.bilibili.com/1978986435', langs: ['zh'] },
+    { key: 'xiaohongshu', url: 'https://www.xiaohongshu.com/user/profile/678fbd8c000000000d009e0f', langs: ['zh'] },
+    { key: 'github', url: 'https://github.com/su-zhuzhu' }
   ],
   footerLinks: [
     { key: 'copyright', url: '#' },

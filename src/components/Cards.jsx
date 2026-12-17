@@ -4,6 +4,7 @@ import { t, pick } from "../lib/i18n";
 import PROJECTS from "../data/projects";
 import Reveal from "./Reveal";
 
+const LIMIT = 6;
 const byDateDesc = (a, b) => b.date.localeCompare(a.date);
 
 function CardLink({ p, className, children }) {
@@ -40,7 +41,7 @@ function CardLink({ p, className, children }) {
 
 export default function Cards() {
   const lang = useLang();
-  const rows = PROJECTS.slice().sort(byDateDesc);
+  const rows = PROJECTS.slice().sort(byDateDesc).slice(0, LIMIT);
 
   return (
     <ul
