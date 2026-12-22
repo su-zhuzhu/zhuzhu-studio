@@ -192,7 +192,10 @@ describe("英文站（默认）", () => {
     const layout = document.querySelector("#mega-panel > div");
     const items = q("#mega-panel .mega-item");
     const resolvable = NAV.filter((l) =>
-      l.slugs.some((s) => PROJECTS.some((p) => String(p.slug).toLowerCase() === String(s).toLowerCase())),
+      l.slugs.some((s) => {
+        const slug = typeof s === "string" ? s : s?.slug;
+        return PROJECTS.some((p) => String(p.slug).toLowerCase() === String(slug).toLowerCase());
+      }),
     );
     expect(items.length).toBe(resolvable.length);
     expect(items.every((el) => el.parentElement === layout)).toBe(true);

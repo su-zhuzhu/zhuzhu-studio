@@ -23,7 +23,8 @@ export default {
   },
   nav: {
     contact: 'Abount', products: 'Products',
-    lang: 'Switch language', menu: 'Menu'
+    lang: 'Switch language', menu: 'Menu',
+    tagNew: 'NEW', tagHot: 'HOT'
   },
   hero: {
     title: 'HearAI · v3',

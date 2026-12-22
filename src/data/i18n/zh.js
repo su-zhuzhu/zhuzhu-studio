@@ -23,7 +23,8 @@ export default {
   },
   nav: {
     contact: '关于', products: '产品线',
-    lang: '切换语言', menu: '菜单'
+    lang: '切换语言', menu: '菜单',
+    tagNew: 'NEW', tagHot: 'HOT'
   },
   hero: {
     title: 'HearAI · v3',

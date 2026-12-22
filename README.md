@@ -27,7 +27,7 @@ npm test             # vitest 冒烟测试（38 项，只锁结构与键，不�
 | `i18n/en.js` | 英文（同样以 zh.js 为基准） |
 | `i18n/index.js` | 只做聚合 + 开发环境的三份词典键名对齐告警，一般不用改 |
 | `projects.js` | 作品：增删项目、改介绍（`name/tagline/desc` 是 `{zh, zhHant, en}` 三语对象，漏写 zhHant 自动回退简体）。`date: 'YYYY-MM'` 决定**首页作品卡片**的顺序（新→旧，取自 GitHub 建仓时间，按实际上线日可自行改）；`featured: true` 让卡片标题后挂一枚"精选"胶囊（改版前是给时间线节点染色，节点已经没了）；**`page: '/hearai'` 表示本站已有详情页**，产品线大菜单、抽屉和整张卡片会链到站内路由且**不带 `target=_blank`**，没有 `page` 才直接开仓库（`repo` 为 `#` 或空时卡片整张置灰不可点，且必须是 `<span>` 不是 `<a>`）；**`downloads: [{ key, url, code }]` 是应用页"获取清单"的下载地址**（HearAI 的直接下载 / 蓝奏云 / 百度网盘就在这儿）——`key` 是词典里的 `hearai.get*` 键，数组顺序就是清单顺序，`url` 写成 `'#'` 或留空时该项自动回落到 `repo`，所以没填也不会有死链；**网盘要密码的就填 `code`**（提取码），清单里会多出一枚"提取码 xxxx"胶囊，点一下写进剪贴板并回显已复制（全站 `user-select: none`，不给人手选 4 个字符）；`code` 留空就没有胶囊——百度网盘那种 `?pwd=` 自动填好的链接不用填 |
-| `nav.js` | 导航"产品线"大菜单的矩阵定义（`name` 也是三语对象）；slug 与 `projects.js` **大小写不敏感**匹配（不归一化就会安静地少一项、没有任何报错），解析不到项目的那条线整条不渲染 |
+| `nav.js` | 导航"产品线"大菜单的矩阵定义（`name` 也是三语对象）；slug 与 `projects.js` **大小写不敏感**匹配（不归一化就会安静地少一项、没有任何报错），解析不到项目的那条线整条不渲染。`slugs` 条目可以是裸字符串，也可以写成 `{ slug: 'xxx', tag: 'new' }`（`tag` 只认 `'new'` / `'hot'`，大小写不敏感）在菜单项名字后挂一枚小胶囊，大菜单与抽屉共用；标签文字走词典 `nav.tagNew` / `nav.tagHot` |
 
 ## 目录结构
 
@@ -114,7 +114,7 @@ npm run deploy -- --prune      # 顺手删掉远端 assets/ 里本地已经没�
 - 面板不是按钮的子节点，鼠标从按钮挪向面板会先触发按钮的 `mouseleave` ⇒ **收起必须有宽限期**，否则一路挪过去就把面板关掉了
 - 浮层热区：trigger 与浮层之间**不能留不属于任何元素的缝**——绝对定位的子元素不算父元素热区，鼠标穿过缝会触发父级 `mouseleave`。语言菜单的做法是外壳 `top-full` + `pt-2`（透明衬垫补上视觉间距），再加 160ms 收起宽限期；hover 已展开时点击只保留"展开"语义，**别 toggle**
 - 进出动画全在 CSS：`.mega-panel, .lang-panel` 默认收起，切 `.is-open` 就双向过渡（`visibility` 带延迟，收起过程才看得见）。**不要在 effect 里给浮层写行内 opacity/transform/visibility**——行内样式盖过类，浮层会再也收不起来；JS 只负责给 `.mega-item` 做错峰入场
-- 大菜单面板是 **flex 自适应**（每条产品线 `flex-1 basis-[170px]`），列数跟着 `nav.js` 实际条数走；**右侧留白由 `index.css` 的 `.mega-panel .container-zz::after` 承担**（调留白就改它的 `flex-basis`），不要为留白塞空 `<aside>`，也不要改回写死的 `grid-cols-[repeat(N,…)]`（nav 一改条数就会空出一栏）。`Header.jsx` 的 `lines` 已过滤掉"所有 slug 都解析不到项目"的产品线（连标题都不渲染，否则白撑一栏宽度）
+- 大菜单面板是 **CSS grid 自适应**（`grid-cols-[repeat(auto-fit,minmax(240px,1fr))]` + `gap-x-10 gap-y-6`，列宽随容器等分、放不下自动换行，列间隙直接生效），列数跟着 `nav.js` 实际条数走；不要改回写死的 `grid-cols-[repeat(N,…)]`（nav 一改条数就会空出一栏），也不要再塞右侧留白伪元素或空 `<aside>`。菜单项的项目名与 tagline 都单行截断（`truncate`，tagline 带 `title` 悬浮显示全文），不会折成两行。`Header.jsx` 的 `lines` 已过滤掉"所有 slug 都解析不到项目"的产品线（连标题都不渲染，否则白撑一栏宽度）
 - 旗舰位橱窗 `Showcase.jsx` 已删除；`showcase.*` 词典键与 `.showcase-page` 样式一起清掉了，别再往大菜单里塞橱窗组件
 
 ### 首页与作品卡片

@@ -104,5 +104,43 @@ export default [
       en: 'Structure your resume and automatically match it with relevant jobs across platforms like Zhaopin, BOSS Zhipin, and Liepin. Includes a backend service and browser extension.'
     },
     repo: 'https://github.com/su-zhuzhu/job-matcher',
-  }
+  },
+  {
+    slug: 'mc-vision-model', date: '2026-12', featured: false,
+    name: {
+      zh: 'Maplestory Classic Vision Model',
+      zhHant: 'Maplestory Classic Vision Model',
+      en: 'Maplestory Classic Vision Model'
+    },
+    tagline: {
+      zh: '冒险岛怀旧服视觉模型',
+      zhHant: '',
+      en: ''
+    },
+    desc: {
+      zh: '仅通过游戏画面获取环境信息，利用计算机视觉模型识别关键游戏对象，为后续自主决策与游戏操作提供视觉基础。',
+      zhHant: '',
+      en: ''
+    },
+    repo: 'https://github.com/su-zhuzhu/maplestory-classic-vision-model',
+  },
+  {
+    slug: 'mc-fsd', date: '2026-12', featured: false,
+    name: {
+      zh: 'Maplestory Classic FSD',
+      zhHant: 'Maplestory Classic FSD',
+      en: 'Maplestory Classic FSD'
+    },
+    tagline: {
+      zh: '冒险岛领域的 FSD',
+      zhHant: '',
+      en: ''
+    },
+    desc: {
+      zh: '设计理念受 Tesla FSD 纯视觉感知路线启发，利用视觉模型和自主决策实现自动化游戏操作。',
+      zhHant: '',
+      en: ''
+    },
+    repo: 'https://github.com/su-zhuzhu/maplestory-classic-fsd',
+  },
 ];

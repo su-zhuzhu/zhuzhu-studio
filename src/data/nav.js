@@ -2,7 +2,7 @@ export default [
   {
     key: 'GAME', icon: '🎮',
     name: { zh: '游戏', zhHant: '遊戲', en: 'Games' },
-    slugs: ['buy-your-country', 'company-adventure', 'witch-web', 'mxd-tools']
+    slugs: [{ slug: 'mc-fsd', tag: 'new' }, { slug: 'mc-vision-model', tag: 'new' }, 'buy-your-country', 'company-adventure', 'witch-web', 'mxd-tools']
   },
   {
     key: 'SOFTWARE', icon: '🧰',

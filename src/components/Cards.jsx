@@ -4,7 +4,7 @@ import { t, pick } from "../lib/i18n";
 import PROJECTS from "../data/projects";
 import Reveal from "./Reveal";
 
-const LIMIT = 6;
+const LIMIT = 8;
 const byDateDesc = (a, b) => b.date.localeCompare(a.date);
 
 function CardLink({ p, className, children }) {

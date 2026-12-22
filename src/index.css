@@ -139,12 +139,6 @@ select,
     pointer-events: auto;
     transition-delay: 0s;
   }
-  /* 大菜单右侧留白：占位由伪元素承担，不占 DOM */
-  .mega-panel .container-zz::after {
-    content: "";
-    flex: 1.15 1 320px;
-  }
-
   .sticker {
     @apply bg-white border-[3px] border-ink;
     border-radius: var(--radius-sticker);

@@ -9,7 +9,7 @@ export default {
   bycPlay: 'https://byc.zhuzhu.website',
   hearaiStatApi: 'https://api.zhuzhu.website/hearai/api/stats/info',
   social: [
-    { key: 'tiktok', url: '#', langs: ['en', 'zh-Hant'] }, // TODO: 替换为真实 TikTok 链接
+    { key: 'tiktok', url: 'https://www.tiktok.com/@superzhuzhu66', langs: ['en', 'zh-Hant'] }, // TODO: 替换为真实 TikTok 链接
     { key: 'x', url: 'https://x.com/zhuzhu_studio', langs: ['en', 'zh-Hant'] },
     { key: 'bilibili', url: 'https://live.bilibili.com/1978986435', langs: ['zh'] },
     { key: 'xiaohongshu', url: 'https://www.xiaohongshu.com/user/profile/678fbd8c000000000d009e0f', langs: ['zh'] },

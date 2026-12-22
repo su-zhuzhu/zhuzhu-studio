@@ -32,6 +32,29 @@ const bySlug = (slug) => {
   return PROJECTS.find((p) => String(p.slug).toLowerCase() === k);
 };
 
+const slugEntry = (s) =>
+  typeof s === "string"
+    ? { slug: s, tag: null }
+    : { slug: s?.slug, tag: s?.tag ? String(s.tag).toLowerCase() : null };
+
+const TAG_CLS = {
+  new: "bg-brand text-ink",
+  hot: "bg-pinky text-ink",
+};
+
+function NavTag({ tag, lang }) {
+  const cls = TAG_CLS[tag];
+  if (!cls) return null;
+  return (
+    <span
+      data-tag={tag}
+      className={`inline-block shrink-0 rounded-full px-1.5 py-px text-[.6rem] font-extrabold uppercase leading-none tracking-wide ${cls}`}
+    >
+      {t(lang, tag === "new" ? "nav.tagNew" : "nav.tagHot")}
+    </span>
+  );
+}
+
 export default function Header() {
   const lang = useLang();
   const setLang = useSetLang();
@@ -107,15 +130,17 @@ export default function Header() {
   const lines = NAV.map((line) => {
     const items = [];
     for (const s of line.slugs) {
-      const p = bySlug(s);
-      if (p && !items.some((x) => x.slug === p.slug)) items.push(p);
+      const { slug, tag } = slugEntry(s);
+      if (!slug) continue;
+      const p = bySlug(slug);
+      if (p && !items.some((x) => x.slug === p.slug)) items.push({ ...p, tag });
     }
     return { ...line, items };
   }).filter((l) => l.items.length > 0);
 
   const megaCols = () =>
     lines.map((line) => (
-      <div key={line.key} className="mega-item min-w-0 flex-1 basis-[170px]">
+      <div key={line.key} className="mega-item min-w-0">
         <div className="flex items-center gap-2 text-[1.02rem] font-extrabold text-[var(--shell-on-panel)]">
           <span aria-hidden="true" className="text-[1.3rem]">
             {line.icon}
@@ -129,10 +154,14 @@ export default function Header() {
                 p={p}
                 className="block rounded-[10px] border-2 border-transparent px-2.5 py-2 no-underline hover:bg-[var(--shell-soft)] hover:border-[var(--shell-edge)] hover:no-underline"
               >
-                <strong className="block text-[.92rem] text-[var(--shell-on-panel)]">
-                  {pick(lang, p.name)}
+                <strong className="flex items-center gap-1.5 text-[.92rem] text-[var(--shell-on-panel)]">
+                  <NavTag tag={p.tag} lang={lang} />
+                  <span className="truncate">{pick(lang, p.name)}</span>
                 </strong>
-                <span className="block text-[.78rem] opacity-72">
+                <span
+                  className="block truncate text-[.78rem] opacity-72"
+                  title={pick(lang, p.tagline)}
+                >
                   {pick(lang, p.tagline)}
                 </span>
               </ProjLink>
@@ -301,7 +330,7 @@ export default function Header() {
         onMouseEnter={holdMega}
         onMouseLeave={() => dropMega()}
       >
-        <div className="container-zz flex flex-wrap items-stretch gap-x-7 gap-y-5 py-7">
+        <div className="container-zz grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-stretch gap-x-10 gap-y-6 py-7">
           {megaCols()}
         </div>
       </div>
@@ -334,8 +363,9 @@ export default function Header() {
                       p={p}
                       className="block rounded-[10px] px-2.5 py-2 text-[var(--shell-on-panel)] no-underline hover:bg-[var(--shell-soft)]"
                     >
-                      <strong className="block text-[.9rem] text-[var(--shell-on-panel)]">
-                        {pick(lang, p.name)}
+                      <strong className="flex items-center gap-1.5 text-[.9rem] text-[var(--shell-on-panel)]">
+                        <span>{pick(lang, p.name)}</span>
+                        <NavTag tag={p.tag} lang={lang} />
                       </strong>
                       <span className="block text-[.78rem] opacity-70">
                         {pick(lang, p.tagline)}
