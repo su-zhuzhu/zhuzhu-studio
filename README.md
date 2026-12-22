@@ -14,7 +14,7 @@ npm install          # 首次
 npm run dev          # 开发 http://localhost:8788（热更新）
 npm run build        # 构建到 dist/
 npm run preview      # 本地预览构建产物
-npm test             # vitest 冒烟测试（38 项，只锁结构与键，不锁句子）
+npm test             # vitest 冒烟测试（只锁结构与键，不锁句子、不锁可调常量）
 ```
 
 ## 改内容：只动 src/data/
@@ -27,6 +27,7 @@ npm test             # vitest 冒烟测试（38 项，只锁结构与键，不�
 | `i18n/en.js` | 英文（同样以 zh.js 为基准） |
 | `i18n/index.js` | 只做聚合 + 开发环境的三份词典键名对齐告警，一般不用改 |
 | `projects.js` | 作品：增删项目、改介绍（`name/tagline/desc` 是 `{zh, zhHant, en}` 三语对象，漏写 zhHant 自动回退简体）。`date: 'YYYY-MM'` 决定**首页作品卡片**的顺序（新→旧，取自 GitHub 建仓时间，按实际上线日可自行改）；`featured: true` 让卡片标题后挂一枚"精选"胶囊（改版前是给时间线节点染色，节点已经没了）；**`page: '/hearai'` 表示本站已有详情页**，产品线大菜单、抽屉和整张卡片会链到站内路由且**不带 `target=_blank`**，没有 `page` 才直接开仓库（`repo` 为 `#` 或空时卡片整张置灰不可点，且必须是 `<span>` 不是 `<a>`）；**`downloads: [{ key, url, code }]` 是应用页"获取清单"的下载地址**（HearAI 的直接下载 / 蓝奏云 / 百度网盘就在这儿）——`key` 是词典里的 `hearai.get*` 键，数组顺序就是清单顺序，`url` 写成 `'#'` 或留空时该项自动回落到 `repo`，所以没填也不会有死链；**网盘要密码的就填 `code`**（提取码），清单里会多出一枚"提取码 xxxx"胶囊，点一下写进剪贴板并回显已复制（全站 `user-select: none`，不给人手选 4 个字符）；`code` 留空就没有胶囊——百度网盘那种 `?pwd=` 自动填好的链接不用填 |
+| `mcfsd.json` | McFSD 页面（`/mcfsd`）的进度追踪配置：`milestones` 是 `{ progress, content, finished }[]`，`progress` 是 0–100 的百分比，`finished` 是布尔值：所有里程碑（含 `false` 或漏写的）都会按 `progress` 画在**同一条横向进度条**上，内容和百分比在条上下交错排列（窄屏可横向滚动），但只有 `finished: true` 的项计入进度填充和右上角“当前进度”（取已完成项最大值）——未完成项用空心圆点和弱化文字表示；`content` 写成 `{ zh, zhHant, en }` 三语对象（缺的语种按 `pick()` 规则回退，也兼容旧字符串写法）。`weightsUrl` 是“下载权重”按钮地址，留空或 `'#'` 时回落到项目仓库的 releases 页 |
 | `nav.js` | 导航"产品线"大菜单的矩阵定义（`name` 也是三语对象）；slug 与 `projects.js` **大小写不敏感**匹配（不归一化就会安静地少一项、没有任何报错），解析不到项目的那条线整条不渲染。`slugs` 条目可以是裸字符串，也可以写成 `{ slug: 'xxx', tag: 'new' }`（`tag` 只认 `'new'` / `'hot'`，大小写不敏感）在菜单项名字后挂一枚小胶囊，大菜单与抽屉共用；标签文字走词典 `nav.tagNew` / `nav.tagHot` |
 
 ## 目录结构
@@ -39,7 +40,7 @@ src/
   data/                    ↑ 内容文件（ES Module）；i18n/ 下 zh / zh-Hant / en 三个文件
   components/              Header(大菜单 + 语言切换，菜单项是按钮不是链接) Phone(通用手机外壳·竖放右倾) Cards(首页作品卡片：两列等大·name+tagline+desc) Footer Cat Reveal Sprite icons
     covers/                只放各产品的"屏幕概念图"(HearAiCover…)，一律塞进 ../Phone 的外壳，换产品不动外壳
-  pages/                   Home(海报+作品卡片) HearAi(HearAI·橙主题) Byc(Buy Your Country·蓝黑主题) About NotFound（Works 作品页已废除）
+  pages/                   Home(海报+作品卡片) HearAi(HearAI·橙主题) Byc(Buy Your Country·蓝黑主题) McFSD(Maplestory Classic FSD·森林绿主题) About NotFound（Works 作品页已废除）
   hooks/                   useLang(浏览器语言/cookie 判定 + 记忆) useRouteMeta(title/desc/canonical 随路由更新，不写 hreflang)
   lib/                     i18n t()/pick() · meow.js 猫咪彩蛋
 public/                    logo.* favicon apple-touch robots.txt sitemap.xml（原样拷贝进 dist）
@@ -51,6 +52,7 @@ deploy/                    deploy.mjs（调本机 ossutil 一键传 OSS）· con
 - `logo.svg` = 站内吉祥物（导航条 logo、关于页、404，可点击出"喵~"）；**首页大海报已不用它**，改成 `<Phone>` + `covers/` 的屏幕概念图
 - 概念图是插画不是界面：`Phone.jsx` 自带 `role="img"` + `aria-label`（键 `hero.phoneAlt`）和 `data-phone`（测试钩子），cover 内部只用 div/span，**不放 `a`/`button`**；屏里的字走词典（HearAI 用 `hero.screen.*`），中英各说各话
 - `Phone` 的倾斜靠自身 `style.transform: rotate(tilt)`；要加浮动动画就套一层 wrapper 只做 `translateY`（见 Home 的 `.hero-phone-float`），**两者不能写在同一层**，否则动画会盖掉 rotate、手机突然站直
+- `mcfsd-cover.jpg` = McFSD 页的大封面（`public/`，原图检测框截图），页面上只叠“访问 GitHub / 下载权重”两个按钮
 - `logo.jpg` = 页首 logo、og:image 分享图
 - `logo.png`(1600 透明底) → `favicon.png`(64) / `apple-touch-icon.png`(180)，换图后重新 LANCZOS 缩放生成
 - `icons.jsx` 是内联 SVG path（24 viewBox，`stroke=currentColor`）；小红书那枚画成"圆角方块 + 红字"，因为其余几家都是纯图形，只有汉字认得出
@@ -99,7 +101,7 @@ npm run deploy -- --prune      # 顺手删掉远端 assets/ 里本地已经没�
 
 ### 主题与颜色
 - 颜色只用 `@theme` 令牌（brand/ink/paper/pinky…），黄底文字用 `text-ink`
-- **每个应用页有自己的主题色**：变量集中在 `index.css` 的 `.theme-<app>` 块里（`--ha-*` = HearAI，取自 `C:\Web\hearai\hearai-website` 的 Flutter ColorScheme；`--byc-*` = Buy Your Country，蓝黑夜航图，取自 `C:\Web\buy-your-country`），页面内一律 `bg-[var(--ha-primary)]` 这样引用，**不要散落 hex**。新应用页照抄这块加一个 `.theme-xxx`，别复用主站的贴纸令牌
+- **每个应用页有自己的主题色**：变量集中在 `index.css` 的 `.theme-<app>` 块里（`--ha-*` = HearAI，取自 `C:\Web\hearai\hearai-website` 的 Flutter ColorScheme；`--byc-*` = Buy Your Country，蓝黑夜航图，取自 `C:\Web\buy-your-country`；`--mc-*` = Maplestory Classic FSD，森林绿/暗夜主题），页面内一律 `bg-[var(--ha-primary)]` 这样引用，**不要散落 hex**。新应用页照抄这块加一个 `.theme-xxx`，别复用主站的贴纸令牌
 - **外壳（导航条 / 大菜单 / 抽屉 / 页脚 / 发丝线）一律读 `--shell-*`**，`:root` 里是主站的黄色默认值，`.theme-hearai` / `.theme-byc` 把**全套 `--shell-*` 一起覆盖掉**。`App.jsx` 的 `SHELL`（`/hearai → theme-hearai`、`/byc → theme-byc`）决定最外层套哪个主题类，于是同一套 Header/Footer 在首页是黄的、在 `/hearai` 是橙的、在 `/byc` 是深蓝黑的。**改外壳颜色只改令牌，别在 Header/Footer 里写 `bg-brand`**
 - **浅色表面必须自带前景色**：`--shell-fg` 是"画在主题底色上的字"的颜色（橙色主题下是白），所以大菜单面板、语言菜单、抽屉白卡这些浅色区域一律显式写 `--shell-on-panel` / `--shell-card`，绝不继承外壳前景——否则 `/hearai` 上就是白底白字。硬阴影走 `--shell-pop`
 - **画在主题底色上的线单独走 `--shell-on-bg`**（品牌 Studio 胶囊、汉堡描边）：主站默认是墨色，橙色主题下是 80% 白。别拿 `--shell-edge` 凑合——它在浅色表面上是对的深棕（`#4a2600`），画在橙底上看着跟没换色一样
@@ -119,7 +121,7 @@ npm run deploy -- --prune      # 顺手删掉远端 assets/ 里本地已经没�
 
 ### 首页与作品卡片
 - **紧贴导航条往下的这一段（`--hero-band`，120px）只能是纯色**，不放任何装饰（爪印、网格都算）。装饰层用 `mask-image` 按 `--hero-band` 收顶，这样位置再怎么调也漏不进相邻带；**不要用负 `top`（`-top-*`）让装饰探出 section 上沿**——`overflow-hidden` 会把它裁在导航条下沿上，看起来像半个脚印压着一条边
-- 首页作品区是**卡片不是时间轴**了（`components/Cards.jsx`，年+月节点和脊柱那套连 `.tl-list / .tl-rail` 一起删了）：`projects.js` 按 `date` 倒序，桌面 `md:grid-cols-2` 一行两张、手机单列，**所有卡片等大**。之前试过的"一大五小" bento（大卡 `col-span-2 row-span-2`）已经否掉了，别再改回去。**首页只显示最新的 6 张卡**（`Cards.jsx` 的 `LIMIT = 6`，按 `date` 倒序后截取），`projects.js` 里多出来的旧项目不上首页；`Reveal` 的错峰 `i % 2` 跟一行的列数一致
+- 首页作品区是**卡片不是时间轴**了（`components/Cards.jsx`，年+月节点和脊柱那套连 `.tl-list / .tl-rail` 一起删了）：`projects.js` 按 `date` 倒序，桌面 `md:grid-cols-2` 一行两张、手机单列，**所有卡片等大**。之前试过的"一大五小" bento（大卡 `col-span-2 row-span-2`）已经否掉了，别再改回去。**首页只显示最新的 N 张卡**（`Cards.jsx` 的 `LIMIT`，当前 8，按 `date` 倒序后截取；数量可随时调整，测试不锁这个值），`projects.js` 里多出来的旧项目不上首页；`Reveal` 的错峰 `i % 2` 跟一行的列数一致
 - **卡片画 `name` + `tagline` + `desc`**：标题和 tagline **水平居中**，`desc` **居左**（整段居中会把每行切成不一样的长度，读起来是锯齿）。`featured` 的在标题后挂"精选"胶囊——卡片既然无边框，胶囊也就不描边，只留 `bg-brand`。年+月节点和单独的 Goto 链接都不进卡片：**整张卡就是链接**，三态和原来一样——`page` → 站内 `<Link>`、只有 `repo` → 外链新标签、两者都拿不到 → `<span aria-disabled>` 置灰
 - **卡片固定高度 `h-[260px]`**：等高是卡片自己的属性，不靠 grid 把一行拉伸齐平；`desc` 走 `line-clamp-5` + 卡片 `overflow-hidden`，长句子（英文的 `desc` 普遍 5 行往上）截断收尾，不会撑出半行压在边沿上。要改高度就连着看 clamp 行数
 - **卡片不要边框、不要硬阴影**：`border-[3px] border-ink` + `--shadow-pop` 那套贴纸语言是按钮 / 大菜单 / `.sticker` 用的，作品卡是白卡 + `rounded-[24px]` + `--shadow-soft`，hover 只上浮 2px 并把阴影加深，靠阴影和纸底色差分层

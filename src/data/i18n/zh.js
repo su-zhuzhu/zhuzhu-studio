@@ -16,10 +16,23 @@ export default {
       title: 'Buy Your Country',
       desc: ''
     },
+    mcfsd: {
+      title: 'Maplestory Classic FSD',
+      desc: '受特斯拉 FSD 纯视觉路线启发，用视觉模型和自主决策实现冒险岛经典服的自动化操作。'
+    },
     404: {
       title: '404 · 喵？',
       desc: ''
     }
+  },
+  mcfsd: {
+    title: 'Maplestory Classic FSD',
+    coverAlt: '游戏画面：冒险岛经典服场景，怪物被红色识别框标出，并带有标签与置信度',
+    github: '访问 GitHub',
+    weights: '下载模型权重',
+    progressEyebrow: 'ROADMAP',
+    progressTitle: '进度追踪',
+    overall: '当前进度',
   },
   nav: {
     contact: '关于', products: '产品线',
@@ -114,6 +127,15 @@ export default {
     title: '不止如此',
     sub: '软件、游戏、AI、数据，我们一直在努力前进。',
     star: '精选'
+  },
+  mcfsd: {
+    title: 'Maplestory Classic FSD',
+    coverAlt: '游戏画面：冒险岛经典服场景，怪物被红色识别框标出，并带有标签与置信度',
+    github: '访问 GitHub',
+    weights: '下载模型权重',
+    progressEyebrow: 'ROADMAP',
+    progressTitle: '进度追踪',
+    overall: '当前进度',
   },
   about: {
     title: 'ZHUZHU Studio',

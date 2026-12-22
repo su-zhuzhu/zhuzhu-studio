@@ -114,18 +114,18 @@ export default [
     },
     tagline: {
       zh: '冒险岛怀旧服视觉模型',
-      zhHant: '',
-      en: ''
+      zhHant: '為楓之谷懷舊伺服器提供純視覺感知能力',
+      en: 'Screen-based visual perception for MapleStory Classic.'
     },
     desc: {
       zh: '仅通过游戏画面获取环境信息，利用计算机视觉模型识别关键游戏对象，为后续自主决策与游戏操作提供视觉基础。',
-      zhHant: '',
-      en: ''
+      zhHant: '僅依靠遊戲畫面感知遊戲環境，運用電腦視覺模型辨識關鍵遊戲物件，為後續自主決策與遊戲操作提供可靠的視覺感知基礎。',
+      en: 'Uses only on-screen visuals and CV to identify key game objects for autonomous gameplay.'
     },
     repo: 'https://github.com/su-zhuzhu/maplestory-classic-vision-model',
   },
   {
-    slug: 'mc-fsd', date: '2026-12', featured: false,
+    slug: 'mc-fsd', date: '2026-12', featured: false, page: '/mcfsd',
     name: {
       zh: 'Maplestory Classic FSD',
       zhHant: 'Maplestory Classic FSD',
@@ -133,13 +133,13 @@ export default [
     },
     tagline: {
       zh: '冒险岛领域的 FSD',
-      zhHant: '',
-      en: ''
+      zhHant: '面向楓之谷的純視覺自主遊戲系統',
+      en: 'Vision-driven autonomous gameplay for MapleStory Classic.'
     },
     desc: {
       zh: '设计理念受 Tesla FSD 纯视觉感知路线启发，利用视觉模型和自主决策实现自动化游戏操作。',
-      zhHant: '',
-      en: ''
+      zhHant: '設計理念借鑑 Tesla FSD 的純視覺感知路線，結合電腦視覺與自主決策技術，實現僅依靠遊戲畫面進行環境感知、行為決策與自動化操作。',
+      en: 'Vision-only, Tesla FSD-inspired: CV and autonomous decisions perceive, decide, and act from screen alone.'
     },
     repo: 'https://github.com/su-zhuzhu/maplestory-classic-fsd',
   },

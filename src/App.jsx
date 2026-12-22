@@ -10,6 +10,7 @@ import About from "./pages/About";
 import Byc from "./pages/Byc";
 import HearAi from "./pages/HearAi";
 import Home from "./pages/Home";
+import McFSD from "./pages/McFSD";
 import NotFound from "./pages/NotFound";
 
 const PAGES = [
@@ -17,9 +18,10 @@ const PAGES = [
   { path: "/about", el: <About /> },
   { path: "/hearai", el: <HearAi /> },
   { path: "/byc", el: <Byc /> },
+  { path: "/mcfsd", el: <McFSD /> },
 ];
 
-const SHELL = { "/hearai": "theme-hearai", "/byc": "theme-byc" };
+const SHELL = { "/hearai": "theme-hearai", "/byc": "theme-byc", "/mcfsd": "theme-mcfsd" };
 
 export default function App() {
   const { pathname, hash } = useLocation();

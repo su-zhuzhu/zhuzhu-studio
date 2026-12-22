@@ -16,10 +16,23 @@ export default {
       title: 'Buy Your Country',
       desc: ''
     },
+    mcfsd: {
+      title: 'Maplestory Classic FSD',
+      desc: '受特斯拉 FSD 純視覺路線啟發，用視覺模型與自主決策實現冒險島經典服的自動化操作。'
+    },
     404: {
       title: '404 · 喵？',
       desc: ''
     }
+  },
+  mcfsd: {
+    title: 'Maplestory Classic FSD',
+    coverAlt: '遊戲畫面：冒險島經典服場景，怪物被紅色辨識框標出，並帶有標籤與信心分數',
+    github: '造訪 GitHub',
+    weights: '下載模型權重',
+    progressEyebrow: 'ROADMAP',
+    progressTitle: '進度追蹤',
+    overall: '目前進度',
   },
   nav: {
     contact: '關於', products: '產品線',

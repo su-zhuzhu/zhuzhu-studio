@@ -16,10 +16,23 @@ export default {
       title: 'Buy Your Country',
       desc: ''
     },
+    mcfsd: {
+      title: 'Maplestory Classic FSD',
+      desc: 'Inspired by Tesla FSD, pure-vision perception and autonomous decisions automate gameplay in MapleStory Classic.'
+    },
     404: {
       title: '404',
       desc: ''
     }
+  },
+  mcfsd: {
+    title: 'Maplestory Classic FSD',
+    coverAlt: 'Game screenshot: MapleStory Classic scene with monsters marked by red detection boxes, labels and confidence scores',
+    github: 'Visit GitHub',
+    weights: 'Download Model Weights',
+    progressEyebrow: 'ROADMAP',
+    progressTitle: 'Progress Tracker',
+    overall: 'Current progress',
   },
   nav: {
     contact: 'Abount', products: 'Products',

@@ -242,7 +242,7 @@ export default function Header() {
                   clearTimeout(langTimer.current);
                   setLangOpen(false);
                 }}
-                className={`flex w-full items-center justify-between gap-2 rounded-[10px] border-0 bg-transparent px-2.5 py-1.5 text-left text-[.85rem] font-bold text-[var(--shell-on-panel)] ${current ? "bg-[var(--shell-active)] cursor-default" : "hover:bg-[var(--shell-soft)]"}`}
+                className={`flex w-full items-center justify-between gap-2 rounded-[10px] border-0 px-2.5 py-1.5 text-left text-[.85rem] font-bold text-[var(--shell-on-panel)] ${current ? "bg-[var(--shell-active)] cursor-default" : "bg-transparent hover:bg-[var(--shell-soft)]"}`}
               >
                 {l.label}
                 {current && <span aria-hidden="true">✓</span>}
