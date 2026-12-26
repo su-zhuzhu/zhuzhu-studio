@@ -33,6 +33,7 @@ export default {
     progressEyebrow: 'ROADMAP',
     progressTitle: 'Progress Tracker',
     overall: 'Current progress',
+    milestone: 'Milestone',
   },
   nav: {
     contact: 'Abount', products: 'Products',

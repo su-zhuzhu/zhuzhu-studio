@@ -2,93 +2,57 @@
   "weightsUrl": "https://huggingface.co/zhuzhu-studio/maplestory-classic-vision-model",
   "milestones": [
     {
-      "progress": 10,
+      "version": 1,
       "finished": true,
       "content": {
-        "zh": "基于FSDv11思路，完成基础设计",
-        "zhHant": "基於 FSDv11 思路，完成基礎設計",
-        "en": "Basic design completed based on the FSD v11 approach"
+        "zh": "可行性研究",
+        "zhHant": "可行性研究",
+        "en": "Feasibility study"
       }
     },
     {
-      "progress": 20,
+      "version": 2,
       "finished": true,
       "content": {
-        "zh": "采集数据与视觉识别模型的训练",
-        "zhHant": "採集資料與視覺辨識模型的訓練",
-        "en": "Data collection and training of the vision recognition model"
+        "zh": "基本能够正常挂机",
+        "zhHant": "基本能夠正常掛機",
+        "en": "Basic AFK farming works reliably"
       }
     },
     {
-      "progress": 30,
+      "version": 3,
       "finished": true,
       "content": {
-        "zh": "感知层、决策层、执行层的设计",
-        "zhHant": "感知層、決策層、執行層的設計",
-        "en": "Design of the perception, decision and execution layers"
+        "zh": "基于行为数据的强化学习",
+        "zhHant": "基於行為資料的強化學習",
+        "en": "Reinforcement learning based on behavioral data"
       }
     },
     {
-      "progress": 40,
-      "finished": true,
-      "content": {
-        "zh": "自学习的攻击决策系统",
-        "zhHant": "自學習的攻擊決策系統",
-        "en": "Self-learning attack decision system"
-      }
-    },
-    {
-      "progress": 50,
-      "finished": true,
-      "content": {
-        "zh": "录图构造地形数据",
-        "zhHant": "錄圖構造地形資料",
-        "en": "Route recording to build terrain data"
-      }
-    },
-    {
-      "progress": 60,
+      "version": 4,
       "finished": false,
       "content": {
-        "zh": "自学习的地图方案取代录图方案",
-        "zhHant": "自學習的地圖方案取代錄圖方案",
-        "en": "Self-learning map approach replaces recorded routes"
+        "zh": "全天候无人值守",
+        "zhHant": "全天候無人值守",
+        "en": "Round-the-clock unattended operation"
       }
     },
     {
-      "progress": 70,
+      "version": 5,
       "finished": false,
       "content": {
-        "zh": "基于海量人类示范数据训练操作模型",
-        "zhHant": "基於海量人類示範資料訓練操作模型",
-        "en": "Train the control model on massive human demonstration data"
+        "zh": "基于循环神经网络的模仿学习",
+        "zhHant": "基於循環神經網路的模仿學習",
+        "en": "Imitation learning based on recurrent neural networks"
       }
     },
     {
-      "progress": 80,
+      "version": 6,
       "finished": false,
       "content": {
-        "zh": "更高效更智能的视觉模型",
-        "zhHant": "更高效更智慧的視覺模型",
-        "en": "More efficient and smarter vision model"
-      }
-    },
-    {
-      "progress": 90,
-      "finished": false,
-      "content": {
-        "zh": "适配多种技能、多种职业",
-        "zhHant": "適配多種技能、多種職業",
-        "en": "Support multiple skills and classes"
-      }
-    },
-    {
-      "progress": 100,
-      "finished": false,
-      "content": {
-        "zh": "上线，大规模测试",
-        "zhHant": "上線，大規模測試",
-        "en": "Launch and large-scale testing"
+        "zh": "产品化",
+        "zhHant": "產品化",
+        "en": "Productization"
       }
     }
   ]

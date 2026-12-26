@@ -33,6 +33,7 @@ export default {
     progressEyebrow: 'ROADMAP',
     progressTitle: '進度追蹤',
     overall: '目前進度',
+    milestone: '里程碑',
   },
   nav: {
     contact: '關於', products: '產品線',

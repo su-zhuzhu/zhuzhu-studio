@@ -5,18 +5,30 @@ import MCFSD from "../data/mcfsd.json";
 
 const clampPct = (n) => Math.max(0, Math.min(100, Number(n) || 0));
 
-const allMilestones = (Array.isArray(MCFSD.milestones) ? MCFSD.milestones : [])
+const rawMilestones = (Array.isArray(MCFSD.milestones) ? MCFSD.milestones : [])
   .filter((m) => m && m.content)
   .map((m) => ({
-    progress: clampPct(m.progress),
+    version: Math.max(0, Number(m.version) || 0),
     content: m.content,
     finished: m.finished === true,
   }))
-  .sort((a, b) => a.progress - b.progress);
+  .sort((a, b) => a.version - b.version);
 
-const totalProgress = allMilestones
+const minVersion = rawMilestones[0]?.version ?? 0;
+const maxVersion = rawMilestones[rawMilestones.length - 1]?.version ?? 0;
+const versionSpan = maxVersion - minVersion;
+
+const allMilestones = rawMilestones.map((m) => ({
+  ...m,
+  progress:
+    versionSpan > 0
+      ? clampPct(((m.version - minVersion) / versionSpan) * 100)
+      : 0,
+}));
+
+const currentVersion = allMilestones
   .filter((m) => m.finished)
-  .reduce((max, m) => Math.max(max, m.progress), 0);
+  .reduce((max, m) => Math.max(max, m.version), 0);
 
 const contentOf = (lang, c) =>
   typeof c === "string" ? c : pick(lang, c || {});
@@ -105,10 +117,10 @@ export default function McFSD() {
             </div>
             <div className="flex items-baseline gap-3 rounded-full border border-[var(--mc-line)] bg-[var(--mc-bg-2)] px-5 py-2.5">
               <span className="text-[.85rem] text-[var(--mc-variant)]">
-                {t(lang, "mcfsd.overall")}
+                {t(lang, "mcfsd.milestone")}
               </span>
               <strong className="font-mono text-[1.4rem] leading-none text-[var(--mc-accent)]">
-                {totalProgress}%
+                {currentVersion > 0 ? `v${currentVersion}` : "—"}
               </strong>
             </div>
           </div>
@@ -128,7 +140,7 @@ export default function McFSD() {
                   <span
                     className="relative block h-full rounded-full"
                     style={{
-                      width: `${totalProgress}%`,
+                      width: `${currentVersion > 0 ? allMilestones.find((m) => m.finished && m.version === currentVersion)?.progress ?? 0 : 0}%`,
                       background:
                         "linear-gradient(90deg, var(--mc-accent), var(--mc-accent-2))",
                     }}
@@ -150,8 +162,8 @@ export default function McFSD() {
                         : "items-center text-center";
                   return (
                     <li
-                      key={`${m.progress}-${i}`}
-                      data-milestone={m.progress}
+                      key={`${m.version}-${i}`}
+                      data-milestone={m.version}
                       data-finished={m.finished || undefined}
                       className="absolute top-1/2 h-0"
                       style={{ left: `${m.progress}%` }}
@@ -180,7 +192,7 @@ export default function McFSD() {
                         <span
                           className={`font-mono text-[.85rem] font-extrabold leading-none ${m.finished ? "text-[var(--mc-accent)]" : "text-[var(--mc-variant)]"}`}
                         >
-                          {m.progress}%
+                          v{m.version}
                         </span>
                         <span
                           className={`text-[.86rem] font-semibold leading-snug ${m.finished ? "text-[var(--mc-fg)]" : "text-[var(--mc-variant)] opacity-75"}`}

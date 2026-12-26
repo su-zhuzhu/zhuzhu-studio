@@ -33,6 +33,7 @@ export default {
     progressEyebrow: 'ROADMAP',
     progressTitle: '进度追踪',
     overall: '当前进度',
+    milestone: '里程碑',
   },
   nav: {
     contact: '关于', products: '产品线',
@@ -136,6 +137,7 @@ export default {
     progressEyebrow: 'ROADMAP',
     progressTitle: '进度追踪',
     overall: '当前进度',
+    milestone: '里程碑',
   },
   about: {
     title: 'ZHUZHU Studio',
